@@ -1,0 +1,5 @@
+name: inference-engines
+title: Does the inference software change how efficiently the same model runs?
+schema_version: "1.1"
+language: en
+purpose: Test whether different inference software noticeably changes the execution efficiency of the same model, for models that fit on a single NVIDIA L40S.
