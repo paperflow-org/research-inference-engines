@@ -1,0 +1,16 @@
+id: S-002
+schema_version: "1.0"
+type: paper
+status: active
+csl:
+  type: article-journal
+  title: "AutoTuneBench: Trustworthy Measurement for Agent Auto-Tuning of LLM Serving Engines"
+  author: [{family: "Chen", given: "Li"}]
+  issued: {date-parts: [[2026, 9, 16]]}
+  container-title: "arXiv:2609.18123"
+url: https://arxiv.org/abs/2609.18123
+tags: []
+accessed: 2026-12-25
+copy: {file: original.pdf, sha256: 80f6e74bf2bb2afe9e7d2e771ad4308d6f43eca5e42685baf184c4120a08834f, text: text.txt, text_sha256: a749c247a95269840c2a1e8be8077d3d933024e5cb672c73efc795aab52a31cf}
+license_note: "CC BY 4.0, by the authors (arXiv:2609.18123). text.txt is a text extract of original.pdf made with pdftotext."
+verified: {status: verified, by: kun-yu, date: 2026-12-25, method: read}

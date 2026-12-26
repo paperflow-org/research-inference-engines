@@ -2,7 +2,7 @@
 
 A study, built with [Paperflow](https://github.com/paperflow-org/paperflow), of whether the inference software noticeably changes how efficiently the same model runs.
 
-**Status: just created.** No hypothesis has been drafted, no decision rule frozen and no data collected.
+**Status: two draft hypotheses.** [H-001](hypotheses/H-001.yaml) (equal tuning closes the gap between engines) and [H-002](hypotheses/H-002.yaml) (no engine is fastest at every load) wait for their innovations to be judged. No decision rule is frozen and no data is collected.
 
 ## Question
 
@@ -11,8 +11,9 @@ When the model and the card stay the same and only the software changes, does ex
 ## Scope
 
 - **Hardware:** one NVIDIA L40S (48 GB; `nvidia-smi` reports 46068 MiB). Every model in the study has to fit on that single card, including what the software needs to run it. No multi-GPU setups.
-- **Software:** not yet selected. Candidates are vLLM, SGLang, TensorRT-LLM and llama.cpp.
-- **Models, metrics and workloads:** not yet selected. The threshold for a "noticeable" difference has to be fixed in a decision rule before data is collected.
+- **Software:** vLLM, SGLang and TensorRT-LLM, with llama.cpp as a separate group. Other engines that could join are in [notes/candidate-engines.md](notes/candidate-engines.md).
+- **Noticeable difference:** more than 20% in throughput. It goes into a decision rule before data is collected.
+- **Models and workloads:** not yet selected.
 
 ## Checks
 

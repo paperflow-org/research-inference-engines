@@ -1,0 +1,16 @@
+id: S-004
+schema_version: "1.0"
+type: paper
+status: active
+csl:
+  type: article-journal
+  title: Identifying and Mitigating Systemic Measurement Bias in Production LLM Inference Benchmarks
+  author: [{family: "Chandrasekar", given: "Ashok"}, {family: "Kramberger", given: "Jason"}]
+  issued: {date-parts: [[2026, 5, 22]]}
+  container-title: "arXiv:2605.24217"
+url: https://arxiv.org/abs/2605.24217
+tags: []
+accessed: 2026-12-25
+copy: {file: original.pdf, sha256: 2dcdb3cb5dafebc5bade778387106ca9c7ba5c9b0ae36407c6a9ec1e40ff4b9f, text: text.txt, text_sha256: 28a2b621136ec6e4b534ff0b10846370454743a7cd5c48a2c173e663451987f4}
+license_note: "CC BY 4.0, by the authors (arXiv:2605.24217). text.txt is a text extract of original.pdf made with pdftotext."
+verified: {status: verified, by: kun-yu, date: 2026-12-25, method: read}

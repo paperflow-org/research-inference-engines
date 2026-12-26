@@ -1,0 +1,16 @@
+id: S-003
+schema_version: "1.0"
+type: paper
+status: active
+csl:
+  type: article-journal
+  title: "The Silent Hyperparameter: Quantifying the Impact of Inference Backends on LLM Reproducibility"
+  author: [{family: "Pape", given: "David"}, {family: "Evertz", given: "Jonathan"}, {family: "Schönherr", given: "Lea"}]
+  issued: {date-parts: [[2026, 5, 19]]}
+  container-title: "arXiv:2605.19537"
+url: https://arxiv.org/abs/2605.19537
+tags: []
+accessed: 2026-12-25
+copy: {file: original.pdf, sha256: bd9e522793859443a61100ee29fa7d7444511b0f1d0864196eb50e5981169609, text: text.txt, text_sha256: 39ae95534f32fbd1730225526da329f4f8bd918222bbacf31f7fa2a3634c9ea8}
+license_note: "CC BY 4.0, by the authors (arXiv:2605.19537). text.txt is a text extract of original.pdf made with pdftotext."
+verified: {status: verified, by: kun-yu, date: 2026-12-25, method: read}

@@ -1,0 +1,14 @@
+id: S-006
+schema_version: "1.0"
+type: paper
+status: active
+csl:
+  type: article-journal
+  title: "Bench360: Benchmarking Local LLM Inference from 360 Degrees"
+  author: [{family: "Stuhlmann", given: "Linus"}, {family: "Argerich", given: "Mauricio Fadel"}, {family: "Fürst", given: "Jonathan"}]
+  issued: {date-parts: [[2025, 11, 12]]}
+  container-title: "arXiv:2511.16682"
+url: https://arxiv.org/abs/2511.16682
+tags: []
+accessed: 2026-12-25
+verified: {status: unverified, by: kun-yu, date: 2026-12-25, method: quote-check}

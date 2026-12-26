@@ -1,0 +1,14 @@
+id: S-007
+schema_version: "1.0"
+type: paper
+status: active
+csl:
+  type: article-journal
+  title: "SCOOT: SLO-Oriented Performance Tuning for LLM Inference Engines"
+  author: [{family: "Cheng", given: "Ke"}, {family: "Wang", given: "Zhi"}, {family: "Hu", given: "Wen"}, {family: "Yang", given: "Tiannuo"}, {family: "Li", given: "Jianguo"}, {family: "Zhang", given: "Sheng"}]
+  issued: {date-parts: [[2024, 8, 8]]}
+  container-title: "arXiv:2408.04323"
+url: https://arxiv.org/abs/2408.04323
+tags: []
+accessed: 2026-12-25
+verified: {status: unverified, by: kun-yu, date: 2026-12-25, method: quote-check}

@@ -1,0 +1,13 @@
+id: S-005
+schema_version: "1.0"
+type: web
+status: active
+csl:
+  type: webpage
+  title: "LLM Inference Benchmarks: vLLM vs SGLang vs TensorRT-LLM on a Single L40S"
+  author: [{family: "Wojdylak", given: "Michał"}]
+  issued: {date-parts: [[2026, 8, 28]]}
+url: https://michalwojdylak.com/blog/llm-inference-benchmarks-vllm-sglang-tensorrt-llm
+accessed: 2026-12-25
+tags: []
+verified: {status: unverified, by: kun-yu, date: 2026-12-25, method: quote-check}

@@ -1,0 +1,16 @@
+id: S-001
+schema_version: "1.0"
+type: paper
+status: active
+csl:
+  type: article-journal
+  title: "Inference Validation for Regulated AI: A Governed Decision Pipeline for LLM Serving"
+  author: [{family: "Akre", given: "Dev"}, {family: "Bobalo", given: "Roman"}, {family: "Dobbali", given: "Manoj"}]
+  issued: {date-parts: [[2026, 11, 9]]}
+  container-title: "arXiv:2611.12737"
+url: https://arxiv.org/abs/2611.12737
+tags: []
+accessed: 2026-12-25
+copy: {file: original.pdf, sha256: c18dba7517379cc6f4eab7e12797cff47aa877d04d9ce3ca514283054ab35294, text: text.txt, text_sha256: 46ccce8f71ccc4494a7a924be73ff6077412f01cc9ae36a1904d6737cc53472b}
+license_note: "CC BY 4.0, by the authors (arXiv:2611.12737). text.txt is a text extract of original.pdf made with pdftotext."
+verified: {status: verified, by: kun-yu, date: 2026-12-25, method: read}

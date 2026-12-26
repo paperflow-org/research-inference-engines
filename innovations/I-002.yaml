@@ -1,0 +1,14 @@
+id: I-002
+schema_version: "1.0"
+drafted_by: kun-yu
+drafted_at: 2026-12-25
+title: Load-dependent engine ranking for three engines with repeated runs
+statement: "Test on one NVIDIA L40S, with repeated runs and with vLLM, SGLang and TensorRT-LLM each tuned with the same budget, whether the fastest engine changes between low and high concurrency by more than 20% on both sides."
+hypothesis: H-002
+type: advance
+status: active
+search:
+  - {where: "web search", query: "benchmarking study LLM inference engines vLLM SGLang TensorRT-LLM throughput latency comparison arXiv 2026", date: 2026-12-25, by: kun-yu, result: "Vendor and blog benchmarks that disagree, plus narrower papers: S-001, S-004, S-006. No study of the three engines on one L40S with repeated runs."}
+  - {where: "web search", query: "L40S vLLM vs SGLang vs TensorRT-LLM single GPU benchmark 2026", date: 2026-12-25, by: kun-yu, result: "No repeated-run measurement of the three engines on an L40S; some cost figures derived from other cards."}
+  - {where: "web search", query: "inference engines produce different output accuracy same weights backend nondeterminism quality differences vLLM SGLang llama.cpp study", date: 2026-12-25, by: kun-yu, result: "Backends change outputs: S-003."}
+prior_work: [{source: S-001, done: "Reported that vLLM and TensorRT-LLM rankings invert with concurrency on one L40S, at default settings with one measurement per cell; the leads at concurrency 50 and 100 were 3% and 19%.", difference: "Adds SGLang, tunes the engines, repeats runs and requires a lead above 20% on both sides."}, {source: S-005, done: "Single-run comparison of the three engines on one L40S at chosen concurrency levels, without per-engine tuning.", difference: "Tuned engines, repeated runs and a threshold fixed in advance."}, {source: S-006, done: "Found that the best engine depends on the scenario and the card (L4, A10, A30; no TensorRT-LLM).", difference: Tests the load dependence on an L40S with TensorRT-LLM.}]
