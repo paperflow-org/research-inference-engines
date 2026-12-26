@@ -1,6 +1,6 @@
 # Workloads and models (chosen 2026-12-25)
 
-Chosen by the study owner. Every model has to fit on one NVIDIA L40S (46068 MiB). Sizes are the weight files only; the memory a run needs is larger and is not yet measured.
+Chosen by the study owner. Every model has to fit on one NVIDIA L40S (46068 MiB). Sizes are the weight files only; the memory a run needs is larger.
 
 | Question | Workload | Model (revision) | Weights | License | Software |
 | --- | --- | --- | --- | --- | --- |
@@ -9,12 +9,11 @@ Chosen by the study owner. Every model has to fit on one NVIDIA L40S (46068 MiB)
 | Q-003 | image generation | `black-forest-labs/FLUX.2-klein-4B` (`e7b7dc27`), BF16 | 16.0 GB | Apache-2.0 | SGLang, TensorRT-LLM, MAX, vLLM-Omni, diffusers |
 | Q-004 | image understanding | `Qwen/Qwen3-VL-8B-Instruct` (`0c351dd0`), BF16 | 17.5 GB | Apache-2.0 | vLLM, SGLang, TensorRT-LLM, LMDeploy, MAX |
 
-The software lists come from model code in each repository on 2026-12-25. Nothing has been installed or run.
+The software lists come from model code in each repository on 2026-12-25. All 19 pairs ran on an L40S the same day, 5 of them only with a changed setting; see [install-probe.md](install-probe.md).
 
 ## To check before the decision rule is frozen
 
-- Whether every listed program runs its model on an L40S. MAX does not name L40S in its GPU list.
-- SGLang-Diffusion's memory use for FLUX.2 klein: another project measured a peak of 64.7 GiB on an H100 (S-014), more than an L40S holds.
+- The open points in [install-probe.md](install-probe.md): a common length limit, SGLang's speech batching and the faster-whisper mode.
 - LMDeploy and MAX have no Whisper transcription, so speech recognition leaves them out. LMDeploy's `whisper.py` holds encoder layers only.
 - faster-whisper runs a CTranslate2 conversion of the weights; record the conversion and keep FP16.
 - Image outputs differ between programs for the same seed (S-014 reports about 12.5 dB PSNR against diffusers), so image quality needs a measure that does not compare pixels.

@@ -1,6 +1,6 @@
 # Candidate inference engines (surveyed 2026-12-25)
 
-What could join the study under its one limit, a single NVIDIA L40S (Ada Lovelace, SM89, 48 GB). Versions and licenses come from each repository on GitHub. None of these engines has been installed or run for this study, so L40S support is a claim to check, not a result.
+What could join the study under its one limit, a single NVIDIA L40S (Ada Lovelace, SM89, 48 GB). Versions and licenses come from each repository on GitHub. vLLM, SGLang, TensorRT-LLM, LMDeploy, MAX, vLLM-Omni, diffusers and faster-whisper ran on an L40S ([install-probe.md](install-probe.md)). The others have not been installed or run, so their L40S support is unchecked.
 
 ## Selected
 
@@ -15,7 +15,7 @@ Which program runs which workload is in [workloads.md](workloads.md), including 
 | [MAX](https://github.com/modular/modular) | max/v26.8.0 | see repository | main comparison, if it runs on L40S |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | v1.2.0 | MIT | separate group |
 
-MAX needs a check before the decision rule is frozen: its [GPU compatibility page](https://max.modular.com/gpu/hardware-compatibility/) lists L40 (`sm_89`, the same architecture) and does not name L40S. It asks for NVIDIA driver 580 or later.
+MAX's [GPU compatibility page](https://max.modular.com/gpu/hardware-compatibility/) lists L40 (`sm_89`, the same architecture) and does not name L40S. MAX 26.8.0 ran its three workloads on an L40S in the [install probe](install-probe.md).
 
 ## Could be added
 
