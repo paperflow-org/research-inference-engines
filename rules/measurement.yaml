@@ -1,6 +1,6 @@
 name: measurement
 schema_version: "1.0"
-version: 3
+version: 4
 params:
   rounds: 5
   warmup_items: 16
@@ -14,12 +14,12 @@ params:
   clip_model: openai/clip-vit-large-patch14@32bd64288804d66eefd0ccbe215aa642df71cc41
   measured_inputs:
     text: openai/gsm8k@740312add88f781978c0658806c59bc2815b9866, config main, split test, all 1319 questions
-    asr: LibriSpeech test-clean (openslr.org/12), all 2620 utterances
+    asr: LibriSpeech test-clean (openslr.org/12), every utterance of at most max_recording_seconds
     vlm: MMMU/MMMU@876ce5cb130f7f7e290ce4d9984357737d4db5cf, split validation, every multiple-choice question with exactly one image
     image: nateraw/parti-prompts@944b156abfdad7627c3221b5ec4f6a6fb060a197, the first 128 prompts after a shuffle with seed
   tuning_inputs:
     text: GSM8K split train, 500 questions drawn with seed
-    asr: LibriSpeech dev-clean, 500 utterances drawn with seed
+    asr: LibriSpeech dev-clean, 500 utterances drawn with seed, a longer one than max_recording_seconds replaced by another draw
     vlm: MMMU split dev, every multiple-choice question with exactly one image
     image: PartiPrompts, the 64 prompts after the first 128 of the same shuffle
 definitions:
@@ -50,3 +50,6 @@ changes:
   - version: 3
     date: 2026-12-25
     what: Fixed the prompt wording, how answers are read and where warm-up items come from, before any study data is collected.
+  - version: 4
+    date: 2026-12-26
+    what: Speech inputs follow the recording limit of batch-settings.
