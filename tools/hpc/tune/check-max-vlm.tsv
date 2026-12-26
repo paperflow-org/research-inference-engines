@@ -2,3 +2,7 @@ max	vlm	91	{"device_memory_utilization":0.9}
 max	vlm	92	{"device_memory_utilization":0.8}
 max	vlm	93	{"device_memory_utilization":0.7}
 max	vlm	94	{"max_batch_size":32}
+max	vlm	95	{"max_batch_size":16}
+max	vlm	96	{"max_batch_size":8}
+max	vlm	97	{"max_batch_size":32,"device_memory_utilization":0.7}
+max	vlm	98	{"max_batch_size":16,"device_memory_utilization":0.9}

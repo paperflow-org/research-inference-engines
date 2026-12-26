@@ -76,8 +76,11 @@ wanted() {  # engine workload trial
     && [[ " $SKIP " != *" $1:$2 "* && " $SKIP " != *" *:$2 "* ]]
 }
 
+# the plan is read once: a file replaced on the shared file system while the job runs cannot end the loop
+mapfile -t rows < "$PLAN"
 ran=0
-while IFS=$'\t' read -r engine load n settings <&3; do
+for row in "${rows[@]}"; do
+  IFS=$'\t' read -r engine load n settings <<< "$row"
   wanted "$engine" "$load" "$n" || continue
   id=$(printf '%s__%s__t%02d' "$engine" "$load" "$n")
   res="$R/$id.json"; log="$R/$id.log"; mem="$R/$id.mem"
@@ -109,12 +112,13 @@ while IFS=$'\t' read -r engine load n settings <&3; do
   peak=$(sort -n "$mem" | tail -1)
   python3 record.py "$res" "$engine" "$load" "$n" "$settings" "$took" "${peak:-0}" "$SLURM_JOB_ID" "$(hostname)" "$CODE" "$T/versions/$engine.txt"
   ran=$((ran + 1))
-done 3< "$PLAN"
+done
 
 (source "$WORK/venvs/diffusers/bin/activate"; HF_HUB_OFFLINE=1 timeout -k 20 $(( WALL - SECONDS > 60 ? WALL - SECONDS : 60 )) python score.py "$WORK")
 
 open=0
-while IFS=$'\t' read -r engine load n settings <&3; do
+for row in "${rows[@]}"; do
+  IFS=$'\t' read -r engine load n settings <<< "$row"
   wanted "$engine" "$load" "$n" && [ ! -s "$(printf '%s/%s__%s__t%02d.json' "$R" "$engine" "$load" "$n")" ] && open=$((open + 1))
-done 3< "$PLAN"
+done
 echo "ran $ran, open $open, $(date -Is)"
