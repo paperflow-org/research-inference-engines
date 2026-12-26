@@ -1,6 +1,6 @@
 name: measurement
 schema_version: "1.0"
-version: 4
+version: 5
 params:
   rounds: 5
   warmup_items: 16
@@ -10,7 +10,7 @@ params:
   gap_threshold: 0.20
   confidence_level: 0.95
   t_quantile: 2.776  # two-sided 95%, 4 degrees of freedom
-  quality_margin: {text_accuracy: 0.01, asr_wer: 0.01, vlm_accuracy: 0.01, image_clip_ratio: 0.99}
+  quality_margin: {text_accuracy: 0.01, asr_wer: 0.01, vlm_accuracy: 0.05, image_clip_ratio: 0.99}
   clip_model: openai/clip-vit-large-patch14@32bd64288804d66eefd0ccbe215aa642df71cc41
   measured_inputs:
     text: openai/gsm8k@740312add88f781978c0658806c59bc2815b9866, config main, split test, all 1319 questions
@@ -53,3 +53,6 @@ changes:
   - version: 4
     date: 2026-12-26
     what: Speech inputs follow the recording limit of batch-settings.
+  - version: 5
+    date: 2026-12-26
+    what: Widened the quality margin of image understanding from 0.01 to 0.05, decided by the study owner. On the 137 tuning questions 0.01 is less than two questions, and the default configurations of vLLM, SGLang, TensorRT-LLM and LMDeploy got 83 to 88 right, so chance alone would have left programs out. Decided after seeing those accuracies and the first tuning trials, before any timed data and before any tuned configuration was chosen.
