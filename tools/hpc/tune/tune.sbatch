@@ -1,7 +1,8 @@
 #!/bin/bash
 # GPU job: the tuning trials of plan.tsv, one process each, until the job's time runs out. Run from
 # tools/hpc/tune with WORK set. A job does not submit anything: submit it again while trials are open.
-# Optional: MAXTRIAL (run only trials up to this number), ENGINES, CODE (commit of these scripts).
+# Optional: MAXTRIAL (run only trials up to this number), ENGINES, SKIP (engine:workload or *:workload
+# pairs to leave out), CODE (commit of these scripts), and for checks outside the study PLAN and TUNE_DIR.
 # Results: $WORK/tune/results/<engine>__<workload>__tNN.{json,score.json,log,mem}.
 #SBATCH -p sharing
 #SBATCH --gres=gpu:l40s:1
@@ -10,13 +11,13 @@
 #SBATCH -t 00:59:00
 set -uo pipefail
 : "${WORK:?}"
-MAXTRIAL=${MAXTRIAL:-20} ENGINES=${ENGINES:-} CODE=${CODE:-unknown}
+MAXTRIAL=${MAXTRIAL:-99} ENGINES=${ENGINES:-} SKIP=${SKIP:-} CODE=${CODE:-unknown} PLAN=${PLAN:-plan.tsv}
 WALL=3540 LIMIT=1800 SCORING=300   # job length, trial_time_limit_minutes, time kept for scoring
 # Compute nodes set a Squid proxy that answers requests to 127.0.0.1 with 403; everything here is local.
 unset http_proxy https_proxy ftp_proxy all_proxy HTTP_PROXY HTTPS_PROXY FTP_PROXY ALL_PROXY
 module load python/3.13.5
 TRIAL_DIR=$(cd ../trial && pwd) CODE_DIR=$(cd .. && pwd)
-T="$WORK/tune"; R="$T/results"; C="$T/claims"
+T=${TUNE_DIR:-$WORK/tune}; R="$T/results"; C="$T/claims"
 mkdir -p "$R" "$C" "$T/versions"
 
 UUID=$(nvidia-smi -i "${CUDA_VISIBLE_DEVICES%%,*}" --query-gpu=uuid --format=csv,noheader)
@@ -70,13 +71,14 @@ claim() {  # id -> true if this job now owns it
   echo "$SLURM_JOB_ID" > "$d/owner"
 }
 
-wanted() {  # engine trial
-  (( $2 <= MAXTRIAL )) && { [ -z "$ENGINES" ] || [[ " $ENGINES " == *" $1 "* ]]; }
+wanted() {  # engine workload trial
+  (( $3 <= MAXTRIAL )) && { [ -z "$ENGINES" ] || [[ " $ENGINES " == *" $1 "* ]]; } \
+    && [[ " $SKIP " != *" $1:$2 "* && " $SKIP " != *" *:$2 "* ]]
 }
 
 ran=0
 while IFS=$'\t' read -r engine load n settings <&3; do
-  wanted "$engine" "$n" || continue
+  wanted "$engine" "$load" "$n" || continue
   id=$(printf '%s__%s__t%02d' "$engine" "$load" "$n")
   res="$R/$id.json"; log="$R/$id.log"; mem="$R/$id.mem"
   [ -s "$res" ] && continue
@@ -107,12 +109,12 @@ while IFS=$'\t' read -r engine load n settings <&3; do
   peak=$(sort -n "$mem" | tail -1)
   python3 record.py "$res" "$engine" "$load" "$n" "$settings" "$took" "${peak:-0}" "$SLURM_JOB_ID" "$(hostname)" "$CODE" "$T/versions/$engine.txt"
   ran=$((ran + 1))
-done 3< plan.tsv
+done 3< "$PLAN"
 
 (source "$WORK/venvs/diffusers/bin/activate"; HF_HUB_OFFLINE=1 timeout -k 20 $(( WALL - SECONDS > 60 ? WALL - SECONDS : 60 )) python score.py "$WORK")
 
 open=0
 while IFS=$'\t' read -r engine load n settings <&3; do
-  wanted "$engine" "$n" && [ ! -s "$(printf '%s/%s__%s__t%02d.json' "$R" "$engine" "$load" "$n")" ] && open=$((open + 1))
-done 3< plan.tsv
+  wanted "$engine" "$load" "$n" && [ ! -s "$(printf '%s/%s__%s__t%02d.json' "$R" "$engine" "$load" "$n")" ] && open=$((open + 1))
+done 3< "$PLAN"
 echo "ran $ran, open $open, $(date -Is)"

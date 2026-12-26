@@ -22,7 +22,7 @@ if [ ! -d LibriSpeech/dev-clean ]; then
   tar -xzf dev-clean.tar.gz
 fi
 hf download openai/clip-vit-large-patch14 --revision 32bd64288804d66eefd0ccbe215aa642df71cc41 \
-  --include '*.json' '*.txt' model.safetensors --local-dir "$WORK/models/clip-vit-large-patch14" >/dev/null
+  --include '*.json' --include '*.txt' --include model.safetensors --local-dir "$WORK/models/clip-vit-large-patch14" >/dev/null
 cd "$HERE"
 python prepare.py "$WORK"
 pip freeze > "$WORK/venvs/prep.freeze.txt"
