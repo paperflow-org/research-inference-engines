@@ -7,4 +7,4 @@ question: Does equal tuning close the batch throughput gap on image generation?
 hypothesis: H-001
 approach: FLUX.2-klein-4B (BF16) on SGLang, TensorRT-LLM, MAX, vLLM-Omni and diffusers. A fixed set of prompts, seeds, resolution and steps, at default settings and after tuning, with repeated runs. Image quality is compared before speed is compared.
 status: active
-data_needs: []
+data_needs: [D-001, D-002]

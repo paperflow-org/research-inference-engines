@@ -1,0 +1,14 @@
+id: D-002
+schema_version: "1.0"
+title: Timed rounds
+status: active
+derived_from: []
+method:
+  protocol: method.md
+  cites: []
+runs: runs.csv
+raw:
+  storage: git
+  readonly: true
+manifest: manifest.json
+tables: []

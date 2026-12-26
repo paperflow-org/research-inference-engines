@@ -13,8 +13,8 @@ The software lists come from model code in each repository on 2026-12-25. All 19
 
 ## To check before the decision rule is frozen
 
-- The open points in [install-probe.md](install-probe.md): whether settings a program cannot run without count as its default, and the faster-whisper mode.
-- Text and image understanding run at a common limit of 4096 tokens per request ([rules/batch-settings.yaml](../rules/batch-settings.yaml)).
+- The two open points in [install-probe.md](install-probe.md): the TensorRT-LLM speech default and the tuning search spaces.
+- Settings and measurement are drafted in [rules/batch-settings.yaml](../rules/batch-settings.yaml) and [rules/measurement.yaml](../rules/measurement.yaml). faster-whisper's default is one file at a time, and its batched pipeline is open to tuning.
 - LMDeploy and MAX have no Whisper transcription, so speech recognition leaves them out. LMDeploy's `whisper.py` holds encoder layers only.
 - faster-whisper runs a CTranslate2 conversion of the weights; record the conversion and keep FP16.
 - Image outputs differ between programs for the same seed (S-014 reports about 12.5 dB PSNR against diffusers), so image quality needs a measure that does not compare pixels.

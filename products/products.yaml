@@ -1,2 +1,2 @@
 # Declared lineage only. Paperflow does not build products.
-products: []
+products: [{id: P-001, kind: table, inputs: [D-001, D-002], rules: [measurement@1, batch-settings@2], answers: [Q-001, Q-002, Q-003, Q-004], tests: [H-001]}, {id: P-002, kind: table, inputs: [D-001, D-002], rules: [measurement@1, batch-settings@2], answers: [Q-001, Q-002, Q-003, Q-004], tests: [H-001]}]

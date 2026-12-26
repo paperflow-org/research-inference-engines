@@ -75,10 +75,12 @@ Peak occupancy during image generation:
 
 The diffusers figure is for a batch of 4, so it does not compare with the others. SGLang-Diffusion turned component offload off by itself (`dit_cpu_offload=False`). Another project reported a peak of 64.7 GiB for it on an H100 (S-014); we did not see that here.
 
-## To settle before the decision rule is frozen
+## Before the decision rule is frozen
 
-- **Settings a program cannot run without.** SGLang speech needs `--chunked-prefill-size -1` and TensorRT-LLM speech needs the settings above. The rule has to say whether these count as that program's default configuration in H-001.
-- **faster-whisper.** Choose between one file at a time and `BatchedInferencePipeline`. The batched run was not faster on these short utterances (3.29 s against 2.64 s, one run each).
+The study owner agreed that a setting a program cannot run without counts as part of its default configuration. The rule in H-001 is drafted, with its settings in [`rules/batch-settings.yaml`](../rules/batch-settings.yaml) and [`rules/measurement.yaml`](../rules/measurement.yaml). Two things are left:
+
+- **TensorRT-LLM speech.** The run that worked used many settings. The default in the rule keeps only `cross_kv_cache_fraction`, the one TensorRT-LLM's source asks for, and that smaller set has not been run.
+- **Search spaces.** `rules/tuning-space.yaml`, the settings tuning draws from for each program and workload, is not written yet.
 
 The image generators are separate implementations that share some components; see [image-engines.md](image-engines.md).
 

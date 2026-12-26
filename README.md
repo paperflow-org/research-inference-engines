@@ -2,7 +2,7 @@
 
 A study, built with [Paperflow](https://github.com/paperflow-org/paperflow), of whether the inference software noticeably changes how efficiently the same model runs.
 
-**Status: one draft hypothesis.** [H-001](hypotheses/H-001.yaml) (equal tuning closes the gap between engines in offline batch inference) is split into four questions, one per workload. An [install probe](notes/install-probe.md) ran all 19 pairs of software and workload on one L40S. No decision rule is frozen and no study data is collected.
+**Status: one draft hypothesis.** [H-001](hypotheses/H-001.yaml) (equal tuning closes the gap between engines in offline batch inference) is split into four questions, one per workload. An [install probe](notes/install-probe.md) ran all 19 pairs of software and workload on one L40S. The decision rule of H-001 is drafted and not frozen, and no study data is collected.
 
 ## Question
 

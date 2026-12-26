@@ -1,0 +1,43 @@
+name: measurement
+schema_version: "1.0"
+version: 1
+params:
+  rounds: 5
+  warmup_items: 16
+  tuning_trials: 20
+  seed: 20261225
+  gap_threshold: 0.20
+  confidence_level: 0.95
+  t_quantile: 2.776  # two-sided 95%, 4 degrees of freedom
+  quality_margin: {text_accuracy: 0.01, asr_wer: 0.01, vlm_accuracy: 0.01, image_clip_ratio: 0.99}
+  clip_model: openai/clip-vit-large-patch14@32bd64288804d66eefd0ccbe215aa642df71cc41
+  measured_inputs:
+    text: openai/gsm8k@740312add88f781978c0658806c59bc2815b9866, config main, split test, all 1319 questions
+    asr: LibriSpeech test-clean (openslr.org/12), all 2620 utterances
+    vlm: MMMU/MMMU@876ce5cb130f7f7e290ce4d9984357737d4db5cf, split validation, every multiple-choice question with exactly one image
+    image: nateraw/parti-prompts@944b156abfdad7627c3221b5ec4f6a6fb060a197, the first 128 prompts after a shuffle with seed
+  tuning_inputs:
+    text: GSM8K split train, 500 questions drawn with seed
+    asr: LibriSpeech dev-clean, 500 utterances drawn with seed
+    vlm: MMMU split dev, every multiple-choice question with exactly one image
+    image: PartiPrompts, the 64 prompts after the first 128 of the same shuffle
+definitions:
+  preprocessing: Prompts use the model's own chat template, with Qwen3 thinking off. MMMU pictures are resized once, before any program sees them, to at most 1003520 pixels (1280 x 28 x 28). Every program gets the same files.
+  throughput: Work divided by wall-clock seconds, from the first input handed to the program to the last output returned. Work is output tokens for text and image understanding (the returned text, counted with the model's tokenizer), seconds of audio for speech and pictures for image generation. The program's own preprocessing counts; model loading and warm-up do not.
+  warmup: Before the timed run, the same process runs warmup_items items of the tuning inputs.
+  quality: Text is the share of GSM8K questions whose final number is right; image understanding the share of MMMU questions answered with the right option; speech the word error rate after lowercasing and dropping punctuation; image generation the mean CLIP score of picture and prompt.
+  comparable_quality: A configuration is comparable when its quality is within quality_margin of the reference. The reference is the best default configuration of the workload (highest accuracy, lowest word error rate), and for images the diffusers default. A program whose default is not comparable is left out of the default gap, one with no comparable tuned configuration is left out of the tuned gap, and both are reported.
+  tuning: Each program gets tuning_trials trials on each of its workloads. A trial is one configuration in a fresh process, run once over the tuning inputs. Trial 1 is the default configuration; the others are drawn at random with seed from the program's search space. Failures and configurations that are not comparable use up a trial. The tuned configuration is the comparable one with the highest throughput on the tuning inputs.
+  search_space: rules/tuning-space.yaml lists, for every program and workload, the settings and values trials are drawn from, within what batch-settings allows tuning to change. It has to be written and checked before the rule of H-001 is frozen.
+  round: One Slurm job on one L40S that runs every program of one workload at its default and its tuned configuration, each in a fresh process, in an order shuffled with the round number as seed. A round that does not fit one job continues in a second job on the same node. A round stopped by the cluster is run again; a program that fails for its own reason is recorded.
+  gap: For default and tuned separately, the fastest and slowest programs are those with the highest and lowest geometric mean throughput over the rounds. In each round r is the throughput of that fastest over that slowest. The gap is exp(mean(log r)) - 1, and its interval exp(mean(log r) -/+ t_quantile * sd(log r) / sqrt(rounds)) - 1.
+  outcome: A workload holds when gap_default_low > gap_threshold and gap_tuned_high <= gap_threshold. It fails when gap_default_high <= gap_threshold or gap_tuned_low > gap_threshold. Otherwise, or with fewer than two programs in either gap, it is undecided.
+  limits: Five rounds give coarse intervals, so a gap within a few points of the threshold is likely to come out undecided; round-to-round spread has not been measured yet. GSM8K prompts are short, so the text result is mostly about decoding. The speech inputs are short utterances and say nothing about long recordings.
+  D-001: Tuning trials, one row per trial with program, version, workload, trial number, settings, throughput, quality and whether it failed.
+  D-002: Timed rounds, one row per program, configuration and round with throughput, quality, peak memory occupancy and node.
+  P-001: "Key workload. Columns: engines_default, engines_tuned, fastest_default, slowest_default, gap_default, gap_default_low, gap_default_high, fastest_tuned, slowest_tuned, gap_tuned, gap_tuned_low, gap_tuned_high, outcome (holds, fails or undecided)."
+  P-002: "Key scope (one row, all). Columns: holding, failing, undecided (counts of workloads)."
+changes:
+  - version: 1
+    date: 2026-12-25
+    what: Created for H-001, before any study data is collected.

@@ -7,4 +7,4 @@ question: Does equal tuning close the batch throughput gap on text processing?
 hypothesis: H-001
 approach: Qwen3-8B (BF16) on vLLM, SGLang, TensorRT-LLM, LMDeploy and MAX. A fixed prompt set processed as one job, at default settings and after tuning, with repeated runs. Output quality is compared on a fixed evaluation set before speed is compared.
 status: active
-data_needs: []
+data_needs: [D-001, D-002]

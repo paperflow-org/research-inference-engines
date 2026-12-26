@@ -1,0 +1,1 @@
+Timed rounds of H-001, collected as `rules/measurement.yaml` (definition `round`) and `rules/batch-settings.yaml` say. Not collected yet: the rule has to be frozen and the tuned configurations chosen first.
