@@ -1,0 +1,15 @@
+id: S-009
+schema_version: "1.0"
+type: paper
+status: active
+csl:
+  type: article-journal
+  title: "Mind the Memory Gap: Unveiling GPU Bottlenecks in Large-Batch LLM Inference"
+  author: [{family: "Recasens", given: "Pol G."}, {family: "Agullo", given: "Ferran"}, {family: "Zhu", given: "Yue"}, {family: "Wang", given: "Chen"}, {family: "Lee", given: "Eun Kyung"}, {family: "Tardieu", given: "Olivier"}, {family: "Torres", given: "Jordi"}, {family: "Berral", given: "Josep Ll."}]
+  issued: {date-parts: [[2025, 3, 11]]}
+url: https://arxiv.org/abs/2503.08311
+tags: []
+accessed: 2026-12-25
+copy: {file: original.pdf, sha256: 97cc44e372406ff02da66718dae9b3577ec76066746219997e4c12f8af8abeed, text: text.txt, text_sha256: 5c215a3dce932bd8d38315d9f5d323dbe11214c48fb5eb9fe9713ff00ac03053}
+license_note: "CC BY 4.0, by the authors (arXiv:2503.08311). text.txt is a text extract of original.pdf made with pdftotext."
+verified: {status: verified, by: kun-yu, date: 2026-12-25, method: read}

@@ -5,7 +5,7 @@ drafted_at: 2026-12-25
 title: No single inference engine is fastest at every load
 statement: "For a model that fits on a single NVIDIA L40S, none of vLLM, SGLang and TensorRT-LLM, each tuned with the same budget, is fastest at every load: the fastest engine at low concurrency differs from the fastest at high concurrency, and each leads the other by more than 20% at its own level."
 prediction: "Throughput is output tokens per second at a fixed concurrency (1 and 64 are the candidate levels). Supported: the fastest engine differs between the two levels and both leads exceed 20%. Refuted: the same engine is fastest at both levels, or either lead is 20% or less. The concurrency levels, tuning budget, models, workloads and number of repeated runs are not fixed yet."
-lifecycle: draft
+lifecycle: retired
 basis: [{source: S-001, role: motivates, locator: "Abstract; section 6.1, Table 1", claim: On one L40S at default settings the faster of vLLM and TensorRT-LLM changes with concurrency., quote: TensorRT-LLM and vLLM rankings invert with concurrency}, {source: S-005, role: baseline, locator: "Experiments on one L40S, updated 2026-11-03", claim: Single-run L40S comparison of all three engines that could show one engine ahead at every level.}, {source: S-006, role: context, locator: Abstract, claim: "The best engine depends on the serving scenario (L4, A10 and A30 cards, no TensorRT-LLM)."}]
 expects: []
 changes: []

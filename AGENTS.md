@@ -6,6 +6,7 @@ A Paperflow study (`STUDY.yaml`, name `inference-engines`) of whether the infere
 
 - Change the study with the `paperflow` CLI and the `paperflow-org:paperflow` Skill Kit declared in `.hagicode/project.yaml`. Do not copy those skills into this repository.
 - Every model must fit on a single L40S. Do not add multi-GPU setups.
+- The workload is offline batch inference. Do not add online serving load tests.
 - Freeze a decision rule before its data is collected.
 - Record the version of each piece of software, and the model weights and precision it ran, with every measurement.
 - Keep compute utilization and memory occupancy apart.

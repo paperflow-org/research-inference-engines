@@ -1,0 +1,13 @@
+id: S-011
+schema_version: "1.0"
+type: web
+status: active
+csl:
+  type: webpage
+  title: "LLM Inference Engines: vLLM vs LMDeploy vs SGLang"
+  author: [{family: "Dilmegani", given: "Cem"}, {family: "Sarı", given: "Ekrem"}]
+  issued: {date-parts: [[2026, 1, 25]]}
+url: https://aimultiple.com/inference-engines
+accessed: 2026-12-25
+tags: []
+verified: {status: unverified, by: kun-yu, date: 2026-12-25, method: quote-check}

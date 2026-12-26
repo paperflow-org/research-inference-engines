@@ -1,0 +1,1777 @@
+Mind the Memory Gap: Unveiling GPU Bottlenecks
+in Large-Batch LLM Inference
+Pol G. Recasens∗† , Ferran Agullo∗† , Yue Zhu§ , Chen Wang§ ,
+Eun Kyung Lee§ , Olivier Tardieu§ , Jordi Torres†‡ , Josep Ll. Berral‡†
+† Barcelona Supercomputing Center, {pol.garcia, ferran.agullo, jordi.torres}@bsc.es
+‡ Universitat Politècnica de Catalunya - BarcelonaTech (UPC), {josep.ll.berral}@upc.edu
+
+arXiv:2503.08311v2 [cs.DC] 11 Jul 2025
+
+§ IBM Research, {Yue.Zhu, Chen.Wang1, eunkyung.lee, tardieu}@us.ibm.com
+
+Abstract—Large language models have been widely adopted
+across different tasks, but their auto-regressive generation nature
+often leads to inefficient resource utilization during inference.
+While batching is commonly used to increase throughput, performance gains plateau beyond a certain batch size, especially
+with smaller models, a phenomenon that existing literature
+typically explains as a shift to the compute-bound regime. In this
+paper, through an in-depth GPU-level analysis, we reveal that
+large-batch inference remains memory-bound, with most GPU
+compute capabilities underutilized due to DRAM bandwidth
+saturation as the primary bottleneck. To address this, we propose
+a Batching Configuration Advisor (BCA) that optimizes memory
+allocation, reducing GPU memory requirements with minimal
+impact on throughput. The freed memory and underutilized
+GPU compute capabilities can then be leveraged by concurrent
+workloads. Specifically, we use model replication to improve
+serving throughput and GPU utilization. Our findings challenge conventional assumptions about LLM inference, offering
+new insights and practical strategies for improving resource
+utilization, particularly for smaller language models. The code
+is publicly available at https://github.com/FerranAgulloLopez/
+vLLMBatchingMemoryGap.
+
+I. I NTRODUCTION
+Large language models have been traditionally designed as
+a single general-purpose architecture. However, the rise of
+agentic AI has shifted interest towards smaller, specialized
+LLMs designed for domain-specific tasks and collaborative,
+distributed executions. These models offer greater flexibility,
+adapting efficiently to various applications while requiring
+significantly fewer computational resources. Smaller models
+can achieve competitive performance in domains such as
+mathematics and code generation [1], [2] through post-training
+optimizations like knowledge distillation from general-purpose
+models [3]. Also, recent advances in serving optimizations
+have made these models accessible to resource-limited users.
+However, their smaller size introduces unique inference challenges. Unlike larger models, which are constrained by high
+memory demands, smaller models face different performance
+plateaus and require careful configuration to optimize performance without over allocating non-bottleneck resources.
+Serving a user request with a LLM can be divided into
+two distinct phases: the prefill phase and the decode phase.
+During prefill, the model processes all input tokens in parallel
+* denotes equal contribution.
+
+and generates the first output token, efficiently using computational resources. In contrast, the decode phase generates
+one token at a time in an auto-regressive manner, leading to
+large memory transfers despite low computational demand.
+Batching requests [4], [5] improves resource utilization in this
+phase by generating multiple output tokens per forward pass,
+enhancing serving throughput. To minimize waiting times
+for batch completion, most recent schedulers dynamically
+determine which requests join or leave the batch per forward
+pass [5], avoiding unnecessary stalls.
+Due to GPU memory constraints, batching a large number of requests is often impractical. However, for smaller
+models, hundreds or even thousands of requests can fit in
+a single GPU, improving throughput up to a knee-point,
+beyond which batching additional requests yields diminishing
+throughput returns and increases latency [4]. Arithmetic intensity—the ratio between compute operations and memory
+bytes accessed—indicates whether a workload is memorybound or compute-bound. No-batch inference has been well
+established as memory-bound, where the memory transfer time
+of model weights and the KV cache exceeds computation
+time [6]. While some studies [7], [6] assume that large-batch
+LLM inference transitions to the compute-bound regime, this
+assumption has never been rigorously validated through an
+in-depth GPU-level analysis. As a result, the misconception
+persists that large batches fully utilize GPU resources [6], [7].
+In this work, we conduct a detailed GPU analysis to uncover
+the true causes of the throughput plateau in large-batch LLM
+inference. Our findings reveal that the primary performance
+bottleneck during decoding stems from the attention mechanism. Specifically, we identify DRAM bandwidth saturation
+as the main limiting factor, with over 50% of the attention
+kernel cycles stalled due to data access delays for all tested
+models. Figure 1 presents the arithmetic intensity for two
+attention implementations as batch size increases from 1 to
+the maximum allowed by GPU memory (MAX). Our results
+clearly demonstrate that the key components of the decoding step—attention and matrix multiplication kernels—remain
+deep within the memory-bound regime across all batch sizes.
+While the matrix multiplication (matmul) kernels gain arithmetic intensity as the batch size grows, the arithmetic intensity
+of both attention kernels remains nearly constant.
+Due to GPU DRAM bandwidth saturation, large batch
+
+sizes consume substantial GPU memory without yielding
+proportional throughput gains and significantly degrading latency. To mitigate these issues, we also propose a Batching
+Configuration Advisor (BCA), a profiling-driven method to
+determine the optimal batch size Bopt considering both the
+throughput plateau and a user-defined latency. By identifying
+a balanced batch size, BCA minimizes GPU memory waste
+which can be leveraged by concurrent workloads, similar to
+CPU resource management in cloud environments. Model
+replication—running multiple LLM instances concurrently on
+the same GPU—overlaps GPU operations and increases resource utilization, mitigating the found bottlenecks. Specifically, compared to using a single model replica with MAX
+memory allocation, model replication increases throughput by
+33.7% for OPT-1.3B, and 7.49% for OPT-2.7B.
+In summary, our key contributions are:
+• We demonstrate that LLM inference remains
+memory-bound even at large batch sizes. DRAM
+bandwidth is the limiting factor in large-batch regimes,
+with over half of attention computation cycles stalled due
+to memory access delays.
+• We propose a Batching Configuration Advisor (BCA),
+which recommends an optimal batch size and memory
+allocation to avoid the throughput plateau while adhering
+to latency constraints.
+• We evaluate the benefits of freeing GPU memory with
+BCA by reallocating freed resources to serve concurrent
+model replicas. This approach increases GPU resource
+utilization and substantially improves overall throughput
+by overlapping operations and mitigating idle times.
+
+Performance (Flop/s)
+
+FlashAttention kernel
+Matmul kernel
+Xformers kernel
+
+Single precision roofline
+Memory bandwidth
+
+1013
+1012
+
+MAX
+
+1011
+
+MAX
+
+10 2
+
+MAX
+
+Memory
+Compute
+bound
+bound
+0
+1
+10
+10
+102
+Arithmetic Intensity (FLOP/byte)
+
+10 1
+
+Fig. 1: Performance vs Arithmetic intensity of attention
+and matrix multiplication kernels for batch size 1 and the
+maximum batch size (MAX). While batching increases the
+arithmetic intensity of matrix multiplications, the arithmetic intensity of xFormers and FlashAttention attention kernels—two
+memory-optimized attention implementations—remains nearly
+constant, leading to DRAM saturation. The data was extracted
+using NVIDIA Nsight Compute from the last decode step of
+OPT-1.3B on an H100 GPU.
+II. BACKGROUND
+A. Autoregressive Generation
+Decoder-only language models such as OPT [8], GPT [9],
+and Llama [10], excel in language comprehension and gener-
+
+ation, often demonstrating strong zero-shot capabilities across
+various tasks. These models are typically trained on next-token
+prediction, where tokens are generated autoregressively based
+on a given input prompt x. Model parameters are typically
+optimized by minimizing the negative log-likelihood loss of
+the predicted token probabilities:
+P (xn+1 |x1 , ..., xn )
+
+(1)
+
+Built upon the transformer architecture [11], these models
+consist of stacked blocks with self-attention and feed-forward
+layers. In each block, the self-attention module identifies
+relevant tokens in the input sequence, modeling relationships
+between tokens and capturing both long and short-range
+dependencies. To achieve this, the input tensor is linearly
+transformed using learnable matrices into keys K, queries
+Q, and values V matrices, which compute attention scores to
+quantify token importance in a highly parallelizable manner.
+Standard attention kernels perform HBM accesses quadratic in
+sequence length [12], and most of its operations are memorybound, such as softmax and dropout, which require frequent
+memory transfers with minimal computation per element.
+Kernel fusion techniques mitigate this limitation by combining
+multiple operations within the same kernel, reducing redundant
+memory accesses. For instance, FlashAttention [12] employs
+tiling to fuse all attention operations in one CUDA kernel,
+significantly reducing memory accesses.
+In LLM inference, processing a new input sequence begins
+with the prefill phase, where all input tokens are processed
+in parallel to generate an initial output token. Next, the
+model transitions into the decode phase, during which each
+subsequent token is generated autoregressively—one at a
+time—by conditioning on previously generated tokens. This
+stage ends when the model generates an end-of-sequence token
+or reaches the maximum output length. To avoid redundant
+recomputations, intermediate results—specifically the key and
+value pairs—are stored in GPU memory as the KV cache. This
+cache enables efficient reuse of computed attention states from
+previous tokens and reduces the attention score computation
+from a matrix-matrix product QK T to a matrix-vector product
+qK T , where q is the query vector for the current token.
+In contrast to the prefill phase, the decode phase involves
+significant memory transfers of key-value pairs and model
+weights relative to the minimal computations performed. This
+disparity creates a primary bottleneck in LLM inference,
+driving the need for optimizations to improve both latency
+and throughput.
+B. Memory vs. Compute Performance Limitations
+The performance of a compute operation can be decomposed into two primary components: memory time TM , the
+time spent transferring data from HBM to the on-chip SRAM
+(including model weights and KV values), and compute
+time TC , the time spent computing the arithmetic operations.
+Whether the operation is memory-bound or compute-bound
+is determined by its arithmetic intensity, defined as the
+ratio of FLOPs to bytes accessed from memory. A low ratio
+
+C. Throughput-Latency Trade-Off
+Previous scheduling systems [6], [4] introduced various
+policies for managing the prefill and decode phases of incoming requests, aiming to maximize throughput while maintaining low latency. Recent optimizations, such as chunked prefill [6], further enhance efficiency by combining both phases
+into the same forward pass. These schedulers primarily rely
+on batching to address the low compute utilization during decode. While achieving sufficiently large batch sizes for LLMs
+is typically impractical due to excessive memory demands,
+the shift toward smaller, specialized models—combined with
+optimizations that reduce memory and computational requirements—makes it both feasible and important to study the
+impact of larger batch sizes on smaller models in resourceconstrained environments. This impact, however, is not always
+positive, as after a certain batch size throughput improvements
+begin to plateau, resulting in diminishing returns [13].
+To contextualize this throughput-latency trade-off, Figure 2
+illustrates the observed throughput plateau, demonstrating how
+increasing batch sizes beyond a certain knee-point results in
+diminishing throughput gains alongside significantly increasing inter-token latency. On the other hand, Figure 3 shows that
+the memory required to reach this performance plateau is only
+a fraction of the KV cache. For instance, OPT-1.3B achieves
+almost maximum throughput using just 40% of its KV cache,
+while OPT-2.7B requires 50%. Increasing batch size further
+yields only marginal throughput gains, at the cost of a larger
+GPU memory usage. Since current serving frameworks automatically allocate the maximum possible memory without
+accounting for performance plateaus or diminishing returns,
+this potentially leads to inefficient resource utilization.
+III. R ELATED W ORK
+A. Serving Language Models
+As language models continue to advance the state-of-theart across diverse tasks, efficiently deploying and serving
+these models has become a critical area of research. This has
+led to the development of several serving systems such as
+
+10000
+
+Latency (ms)
+
+Throughput (tokens/s)
+
+opt-1.3b
+opt-2.7b
+8000
+6000
+4000
+2000
+00
+
+100
+
+200
+
+300
+
+llama-2-7b
+llama-2-13b
+60
+40
+20
+00
+
+400
+
+100
+
+200
+
+300
+
+400
+
+Average Batch Size (reqs) Average Batch Size (reqs)
+
+Fig. 2: Throughput (input and output tokens/s) and latency
+(inter-token latency) evolution when setting the maximum
+batch size to values in range 1..512 across different models
+(OPT-1.3B, OPT-2.7B, Llama-2-7B and Llama-2-13B). The
+X-axis corresponds to the average batch size, instead of the
+set maximum, and the crosses mark the point where the KV
+cache capacity is exceeded due to the increased batch size.
+Results are obtained through the online mode described in
+Section IV.
+
+Throughput (tokens/s)
+
+indicates a memory-bound regime where memory accesses
+dominate, while a high ratio signifies a compute-bound regime,
+where compute operations govern. Ideally, optimal resource
+utilization occurs when TC = TM .
+In LLM inference, this classification can be applied to different inference stages. The prefill phase is known as computebound, due to parallelized computations, while the decode
+phase becomes memory-bound due to frequent memory accesses, the sequential nature of token generation, and limited
+parallelism [6]. This coarse-grained perspective holds for nobatch inference and explains the resource efficiency plateaus
+observed during decoding. However, this simplified view often
+leads to the assumption that the observed performance plateau
+at larger batch sizes indicates a transition to the computebound regime [6], [7].
+
+opt-1.3b
+opt-2.7b
+10000
+8000
+6000
+4000
+2000
+00
+
+20
+
+40
+
+llama-2-7b
+llama-2-13b
+
+60
+
+80
+
+KV Cache Maximum Usage (%)
+
+100
+
+Fig. 3: Comparison between throughput (input and output
+tokens/s) and the maximum KV cache usage when setting the
+maximum batch size to values 1..512 across different models
+(OPT-1.3B, OPT-2.7B, Llama-2-7B and Llama-2-13B). Results
+are obtained through the online mode described in Section IV.
+
+Orca [5], Text Generation Inference (TGI) [14], DeepSpeedFastGen [15], [16], Sarathi-Serve [6], and vLLM [4]. Complementary approaches, such as AlpaServe [17], focus on multimodel serving by leveraging statistical multiplexing across
+distributed devices to maximize resource utilization. Additionally, high-performance inference engines like FasterTransformer [18] offer C++/CUDA-based implementations with
+low-level optimizations for further efficiency gains. In this
+work, we adopt vLLM as our inference framework, as it
+integrates most recent serving optimizations.
+B. Serving Optimizations
+A range of orthogonal optimizations has been proposed
+to reduce memory usage and improve compute efficiency in
+LLM inference. Model quantization [19], [20], [21] lowers
+parameter precision to reduce memory footprint, often at the
+cost of accuracy. Mixture-of-Experts (MoE) [22] selectively activates a subset of model parameters during inference, reducing
+computational cost per decoding step. Sparsity techniques [23]
+prune attention heads or layers to improve efficiency while
+
+maintaining performance. Offloading techniques such as [21]
+alleviate on-device memory limitations by leveraging CPU and
+disk storage for intermediate computations in offline serving
+scenarios. Speculative decoding [24] accelerates generation
+by predicting multiple tokens at once and verifying them
+in fewer model steps, significantly improving latency. Multiquery attention (MQA) [25] reduces memory bandwidth and
+computational overhead by sharing a single key and value
+head for all query heads. Grouped-query attention (GQA) [26]
+generalizes MQA by dividing the number of query heads in
+groups, each sharing a single key and value head, achieving
+accuracy comparable to the standard multi-head attention
+(MHA). These techniques, often combined, enable faster and
+more efficient LLM serving while maintaining output quality.
+C. Managing the KV Cache
+Managing KV cache in LLM serving is challenging due
+to the unpredictable number of output tokens per request.
+This uncertainty makes it difficult to pre-allocate memory
+efficiently. Initially, serving frameworks such as Orca [5] preallocated contiguous GPU memory based on the maximum
+possible output length. However, this often leads to memory fragmentation for shorter outputs. Recent works have
+addressed these limitations. S 3 [27] estimates request output length using an auxiliary model, dynamically adjusting
+memory pre-allocation. V LLM [4] introduces PagedAttention,
+a memory management mechanism inspired by OS paging, which reduces fragmentation by allowing non-contiguous
+memory allocation. Other approaches focus on reusing precomputed attention states. Prompt cache mechanism [28] store
+attention states of frequently visited text segments for reuse
+across sequences, while RadixAttention [29] maintains a radix
+tree on the CPU to enable KV cache reuse at runtime.
+D. LLM Inference Profiling
+Yuan et al. [7] identified the decode phase as memorybound, attributing the bottleneck to frequent memory accesses
+and characterizing it through the Roofline model, which visually compares operation performance against hardware limits.
+While they provide a comprehensive evaluation of various
+inference optimizations and highlight the challenges posed
+by the memory hardware limit, they assume that large batch
+sizes result in full compute utilization, without rigorously
+verifying this through detailed GPU profiling. Similarly, Li
+et al. [30] survey recent advancements in LLM serving that
+maintain the standard decoding process, but does not take
+into account the throughput plateau in larger-batch serving.
+Recasens et al. [13] empirically showed that large batches
+lead to a throughput plateau, and hinted potential benefits
+of model replication. However, this study lacks a detailed
+GPU tracing to explain the underlying causes of this plateau,
+leaving the bottlenecks behind throughput saturation in largebatch scenarios unexplored. In this work, we conduct an indepth GPU analysis that unveils the bottlenecks behind the
+throughput plateau in large-batch scenarios.
+
+IV. M ETHODOLOGY
+We conduct our experiments using the well-established
+vLLM framework [4], specifically its main branch state as of
+October 18th, 2024. The framework is configured with default
+parameters, except for disabling logging, setting the maximum
+batch size to 4096 tokens, and limiting the maximum context
+length to 2048 tokens. We employ this framework in two
+modes: online mode following a client-server architecture,
+transmitting requests via API endpoints, and an offline mode
+where all prefill and decode steps are executed directly via
+Python calls. The online mode is used in Section VI to evaluate
+our proposal in a real-world scenario, whereas the offline mode
+is employed in Section V, allowing a more precise control and
+analysis of execution phases without additional noise.
+Hardware. All experiments are conducted on a single-node
+setup with an NVIDIA Hopper H100 (64GB HBM2), 128GB
+RAM memory, and 20 CPU cores.
+Models. We evaluate four models: OPT-1.3B, OPT-2.7B,
+Llama-2-7B, and Llama-2-13B. All models fit within the
+64GB GPU, allowing sufficient memory for large batch processing.
+Workload. In online mode, 2000 requests are sampled
+from a cleaned ShareGPT dataset, maintaining the original
+input and output length distribution. In offline mode, we
+generate synthetic requests with fixed input and output lengths.
+Each request consists of 161 input tokens and 338 output
+tokens, matching the mean input/output lengths in the original
+ShareGPT dataset [31].
+V. GPU P ROFILING AND P ERFORMANCE B OTTLENECKS
+In this section, we characterize the throughput plateau
+observed in large-batch regimes and investigate its underlying
+causes. Unlike prior studies, our work is the first to provide a
+comprehensive explanation of this performance bottleneck using detailed GPU tracing data. Our analysis primarily relies on
+two tools: NVIDIA Nsight Systems (2023.2.3) and NVIDIA
+Nsight Compute (2023.3.0.0). Nsight provides a high-level
+view of GPU activity across the entire program execution
+(employed in Sections V-A and V-B), while Nsight offers
+fine-grained insights into the execution of specific kernels
+(employed in Section V-C).
+Our findings reveal that DRAM saturation in the attention
+mechanism is the primary cause of the throughput plateau
+in large-batch scenarios, challenging prior assumptions that
+attribute it to a shift toward a compute-bound regime. While
+batching increases the arithmetic intensity of matrix multiplication kernels, we observe that the arithmetic intensity of
+attention kernels remains nearly constant. This ultimately leads
+to memory-bandwidth saturation, leaving a significant portion
+of computational resources underutilized.
+A. Decode vs Prefill
+We begin our analysis with a broad examination of the
+factors contributing to the throughput plateau, focusing on the
+evolution of global execution time as batch size increases.
+Specifically, we distinguish between the prefill and decode
+
+B. Decode Kernels
+In this subsection, we continue our analysis focusing exclusively on the decode phase, as it dominates the execution
+time. Figure 5 (top) illustrates the evolution of the first three
+decoding steps when running OPT-1.3B at batch sizes 1 and
+512. As shown, DRAM read activity remains consistently
+high throughout most of each decoding step, while compute
+utilization stays below 20%. It is only towards the end that
+compute usage increases and DRAM read declines. This
+pattern suggests a memory saturation scenario where Warps
+
+5
+
+Global Slowdown
+
+Time (s)
+
+6
+
+Prefill Time
+Decode Time
+
+12
+10
+8
+6
+4
+2
+0
+
+4
+
+Global Slowdown
+
+3
+2
+
+1
+
+2
+
+4 8 16 32 64 128 256
+Average Batch Size (reqs)
+
+1
+
+Fig. 4: Evolution of total execution time as batch size increases
+for the OPT-2.7B model. We distinguish prefill and decode
+phases, and the overall slowdown measures the global execution time difference from when running with batch size 1.
+
+Compute Warps in Flight
+100
+
+DRAM Read Throughput
+
+75
+50
+25
+0
+
+0
+
+10
+
+20
+
+Time (batch size = 1)
+
+30
+
+Usage Proportion (%)
+
+Usage Proportion (%)
+
+stall while waiting for data transfers. Also, there is a noticeable
+GPU idle gap between decoding steps, which we attribute to
+CPU processing time. This gap increases with batch size, further impacting overall efficiency. Figure 5 (bottom) provides
+additional insights into GPU resource utilization across multiple batch sizes. While peak DRAM and compute utilization
+approach saturation, average utilization remains significantly
+below 50% at large batch sizes, suggesting the presence of an
+underlying bottleneck that prevents full resource utilization.
+
+0
+
+Mean
+
+100
+
+200
+
+128
+
+256
+
+Max
+
+Time (batch size = 512)
+
+100
+
+Usage Proportion (%)
+
+phases. In line with prior literature [6], our results confirm
+that the decode phase is the primary bottleneck in inference
+serving. As shown in Figure 4, the decode phase accounts
+for the vast majority of the total inference time for the
+OPT-2.7B model in all tested batch sizes. Although prefill
+becomes relatively more significant at large batch sizes, it
+remains below 5% even at the maximum batch size. Table I
+further corroborates these findings, showing that the decode
+phase dominates inference time across all tested models under
+maximum batch conditions.
+As shown in Figure 4, global execution time remains nearly
+constant until the batch size exceeds 32 requests. Beyond this
+point, it increases proportionally, leading to a 6x slowdown at
+the largest batch size. This behavior aligns with the throughput
+plateau observed in Figure 2, where the throughput of the OPT2.7B model increases from 225 tokens per second at batch size
+1, to 7,607 tokens per second at batch size 256—an approximate 33.8x increase instead of the expected 256x—indicating a
+slowdown of about 7.8x. These results confirm that our offline
+findings are consistent with online results presented in the
+background. The slight variation between the two may stem
+from differences in request length distributions across the two
+distinct modes.
+Table I presents key GPU metrics, categorized into computerelated and memory-related. Modern GPUs consist of multiple
+Streaming Multiprocessors (SMs), each executing parallel
+thread groups known as Warps. The results indicate that while
+most SMs remain active throughout execution—occasionally
+reaching full saturation—their average utilization remains low.
+Specifically, the Compute Warps in Flight metric reveals that
+no model exceeds 35% average Warp usage in either the prefill
+or decode phases. Notably, this metric is higher during prefill,
+supporting prior claims that this phase is more computeintensive. The Unallocated Warps in Active SMs metric measures the percentage of Warps assigned to an SM but not
+yet allocated. This value remains consistently high across all
+models, indicating the presence of a bottleneck preventing
+Warps from being allocated. Regarding GPU memory read
+and write operations (denoted as DRAM), write activity is
+minimal, whereas read values remain consistently high across
+all models, particularly for larger ones. These high DRAM
+read values significantly exceed compute percentages, possibly
+suggesting a memory-bound regime. However, overall GPU
+resource utilization remains far from saturation at large batch
+sizes, especially in terms of compute capabilities.
+
+80
+60
+40
+20
+0
+
+1
+
+32
+
+64
+
+Average Batch Size (reqs)
+
+Fig. 5: (Top) Evolution of the metrics Compute Warps in
+Flight and DRAM Read Throughput in the first three decoding
+steps of the execution when using model OPT-1.3B with
+two different batch sizes (1 and 512) (Bottom) Average and
+maximum values during the full length of the execution of the
+previous two metrics in five different batch sizes (1, 32, 64,
+128, 256 and 512) in OPT-1.3B.
+Figure 6 shows the contribution of each kernel to the
+execution time of a single decode step across all tested models
+and different batch sizes. As expected, matrix multiplications
+and the attention mechanism dominate execution time. However, as batch size increases, two key trends emerge: the
+attention mechanism’s contribution grows, while the matrix
+
+OPT-1.3B
+Prefill
+Decode
+
+OPT-2.7B
+Prefill
+Decode
+
+Llama-2-7B
+Prefill
+Decode
+
+Llama-2-13B
+Prefill
+Decode
+
+Importance (%)
+
+0.03
+
+0.97
+
+0.05
+
+0.95
+
+0.05
+
+0.95
+
+0.05
+
+0.95
+
+Average
+Max
+Average
+Max
+Average
+Max
+
+75.12
+100.00
+25.88
+96.00
+49.24
+88.00
+
+61.90
+100.00
+12.91
+100.00
+49.00
+88.00
+
+80.86
+100.00
+30.08
+96.00
+50.77
+82.00
+
+72.04
+100.00
+31.14
+97.00
+40.90
+82.00
+
+87.26
+100.00
+26.84
+91.00
+60.42
+88.00
+
+69.23
+100.00
+9.85
+90.00
+59.39
+88.00
+
+87.51
+100.00
+24.61
+92.00
+62.89
+88.00
+
+76.65
+100.00
+10.27
+72.00
+66.39
+88.00
+
+Average
+Max
+Average
+Max
+
+32.85
+91.00
+18.35
+100.00
+
+47.98
+93.00
+5.56
+100.00
+
+43.21
+97.00
+15.55
+66.00
+
+60.81
+99.00
+5.83
+78.00
+
+62.57
+95.00
+12.79
+43.00
+
+70.55
+97.00
+2.59
+48.00
+
+66.08
+95.00
+10.16
+44.00
+
+76.75
+97.00
+1.82
+33.00
+
+Active SMs (%)
+GPU
+computerelated
+
+Compute Warps in
+flight (%)
+Unallocated Warps in
+active SMs (%)
+DRAM read (%)
+
+GPU
+memoryrelated
+
+DRAM Write
+Throughput (%)
+
+TABLE I: Comparison between prefill and decode phases in their relative importance and their results for a selection of key
+GPU metrics. We set the batch size to the maximum value that fits in KV cache in all tested models, and included the average
+and maximum value for the full length of the execution in all GPU metrics.
+
+Attention mechanism
+Matrix multiplication
+
+opt-1.3b
+opt-2.7b
+
+llama-2-7b
+llama-2-13b
+
+80
+60
+40
+
+100
+80
+60
+40
+20
+0
+
+Matrix multiplication
+
+20
+0
+
+Compute Warps in Flight
+Unallocated Warps in Active SMs
+DRAM Read Throughput
+
+1
+
+2
+
+4
+
+8
+16
+32
+64
+Average batch size (reqs)
+
+128
+
+256
+
+512
+
+Fig. 6: Contribution by kernel to the execution time of the
+decode steps as the batch size increases across all tested
+models. Only the kernels regarding matrix multiplications and
+the attention mechanism are individually labeled, as no other
+single kernel accounts for more than 20% of the execution
+time across any batch size or model. We have also included
+the amount of time where no GPU kernel is running, labeled
+as CPU time.
+
+Attention mechanism
+
+Kernel timeline
+
+Time proportion (%)
+
+100
+
+CPU time
+Other
+
+occurs exclusively during the execution of the attention kernels, especially at larger batch sizes. This saturation correlates
+with Warps unallocation. This strongly suggests a DRAM saturation bottleneck inside the attention mechanism that prevents
+available GPU Warps from being allocated and run in large
+batch scenarios.
+
+Usage proportion (%)
+
+multiplications’ impact decreases. For instance, in OPT-1.3B,
+the attention kernel’s proportion rises from approximately 5%
+at small batch sizes to over 40% at larger ones, whereas matrix
+multiplications decline sharply from around 50% to under
+10%. This clearly indicates that the attention mechanism is
+the primary contributor to execution slowdown in large-batch
+scenarios. Additionally, CPU computations reach up to 30%
+at batch size 512 in OPT-1.3B, highlighting another critical
+bottleneck that contributes to GPU underutilization.
+
+Time - Batch size 1
+
+Time - Batch size 160
+
+Fig. 7: Evolution of the GPU metrics and the kernels regarding
+the attention mechanism and matrix multiplications during a
+section of the first decode step of the execution of Llama-2-7B
+with batch sizes equal to 1 and 160.
+
+C. Attention Kernel
+We closely examine the kernels associated with the attention
+mechanism and matrix multiplications. Figure 7 provides a
+time-wise representation of their behavior across the execution
+of multiple layers within a single decode step of the Llama2-7B model for two batch sizes, along with the corresponding GPU metrics on top. Consistent with previous findings,
+increasing the batch size results in a greater proportion of
+execution time spent on the attention mechanism relative to
+matrix multiplications. More notably, DRAM read saturation
+
+Finally, we analyze the attention kernel in detail, as it
+becomes the single most critical operation at large batch
+sizes. Revisiting Figure 1, we compare the performance
+and arithmetic intensity of two attention implementations:
+xFormers [32], which offers a more memory-efficient implementation using custom CUDA kernels; and FlashAttention [12], which further optimizes performance by reducing
+HBM reads/writes via tiling and recomputation. Our results,
+extracted from the last decode step of OPT-1.3B at batch size 1
+
+To wrap up this analysis, we examine the proportion of
+compute cycles spent idly waiting for data. Figure 8 presents
+these values for both attention algorithms across all tested
+models, comparing batch size 1 with MAX. At maximum
+batch size, more than 50% of cycles remain idle due to datafetching delays, with xFormers being particularly affected,
+exceeding 80% idle cycles across all models. Additionally,
+larger models exhibit higher idle cycles even at batch size
+1, highlighting the increasing impact of memory transfers as
+model size grows. Similarly, sequence length also impacts
+memory transfer demands, leading to a higher percentage of
+stalled cycles waiting for data, as shown in Figure 9. As
+expected, longer prompts have a more pronounced impact than
+longer output sequences. This is because larger input lengths
+increase the memory transfer for every decoding step, whereas
+longer output sequences primarily affect later decoding steps.
+Based on these insights and the results from previous
+sections, we conclude that the throughput plateau is caused
+by DRAM read saturation in the attention mechanism during
+the decode phase. As batch size increases, its arithmetic
+intensity remains constant, and once memory bandwidth limit
+is reached, performance can no longer improve, making it the
+primary performance bottleneck.
+
+Rooflines
+
+Batch size
+(reqs)
+-
+
+Mem-traffic
+(byte/s)
+1.63E+12
+
+Performance
+(FLOP/s)
+2.56E+13
+
+OPT1.3B
+OPT2.7B
+Llama2-7B
+Llama2-13B
+
+1
+512
+1
+256
+1
+128
+1
+80
+
+2.55E+11
+1.51E+12
+2.17E+11
+1.56E+12
+1.29E+11
+1.53E+12
+1.54E+11
+1.51E+12
+
+1.56E+11
+9.64E+11
+1.31E+11
+9.42E+11
+7.58E+10
+9.02E+11
+9.06E+10
+8.92E+11
+
+TABLE II: Roofline results for the xFormers attention algorithm in all tested models when using no-batch inference and
+their maximum possible batch size. We show the maximum
+roofline values of the hardware, and the achieved values by
+the models. Every result is the average of the values of the
+first 5 kernel executions from the last decode step.
+Batch size = 1
+
+100
+80
+60
+40
+20
+0
+
+Batch size = MAX
+
+Xformers Attention
+
+Flash Attention
+
+Idle cycles (%)
+
+A deeper analysis of DRAM reads in the attention mechanism reveals inefficient memory access patterns, potentially exacerbated by vLLM’s non-contiguous memory access
+schema. As shown in Table III, the L1 and L2 caches of
+tested GPUs exhibit consistently low hit rates, averaging no
+more than 12% for L1 and 2% for L2 across all models and
+batch sizes. These values further decline as the batch size
+increases, indicating worsening inefficiencies. This poor cache
+performance significantly reduces overall memory efficiency,
+decreasing inference performance.
+
+Models’
+achieved
+values
+
+Idle cycles (%)
+
+and MAX, show that both algorithms remain firmly within the
+memory-bound regime across batch sizes, while performance
+(FLOPS/s) is orders of magnitude lower than the hardware
+maximum (single precision roofline). The low arithmetic intensity indicates that memory accesses—that translate into
+DRAM reads—consistently exceed the number of compute
+operations. As illustrated in Figure 1, the compute-to-memory
+ratio remains between 0.5 and 1 operations per byte accessed.
+Moreover, this ratio—the arithmetic intensity—remains nearly
+constant for the two batch sizes, in contrast to matrix multiplication (matmul) kernels, whose arithmetic intensity increases
+with batch size. This means that attention kernels, unlike
+matmuls, do not benefit significantly from batching since their
+performance is fundamentally constrained by DRAM reads. At
+maximum batch size, attention kernels align with the DRAM
+bandwidth line, representing the hardware’s maximum allowable memory transfer. Given the constant arithmetic intensity,
+this confirms that the attention performance cannot improve
+further at larger batch sizes due to DRAM bandwidth saturation. This behavior is not unique to OPT-1.3B, as shown in
+Table II, all tested models exhibit DRAM bandwidth saturation
+at their maximum batch size.
+
+b
+
+-1.3
+OPT
+
+b
+b
+b
+-13
+-2.7
+-2-7
+A-2
+MA
+OPT
+a
+M
+a
+L
+L
+LL
+
+b
+
+-1.3
+OPT
+
+A-2
+
+M
+LLa
+
+-7b
+
+b
+-13
+
+A-2
+
+M
+LLa
+
+Fig. 8: Percentage of the warp cycles issued per instruction
+that are stalled/idle waiting for data. The results are extracted
+for all tested models when using no-batch inference and the
+maximum batch. We use both the xFormers and FlashAttention
+backends for the attention mechanism, notice that OPT-2.7B
+model is not compatible with the latter. Every result is the
+average of the values of the first 5 kernel executions from the
+last decode step.
+OPT-1.3B
+OPT-2.7B
+Llama-7b Llama-13b
+Batch size
+1
+512
+1
+256
+1
+128
+1
+80
+L1 HR (%) 16.49 2.62 13.84 2.43 9.40 1.55 7.70 1.61
+L2 HR (%) 1.58 1.60 1.27 1.28 0.83 0.84 0.83 0.84
+
+TABLE III: Hit rates (HR) of L1 and L2 GPU caches for all
+tested models when using no-batch inference and MAX batch
+size. Every result is the average of the values of the first 5
+kernel executions from the last decode step.
+
+VI. BATCHING C ONFIGURATION A DVISOR
+In this section, we introduce the Batching Configuration
+Advisor (BCA), a tool that determines the optimal batch size
+Bopt for LLM serving by jointly considering the throughput plateau and a user-defined latency constraint. BCA is
+computed offline, prior to online deployment. As previously
+discussed, increasing the batch size beyond a certain kneepoint yields only marginal throughput due to DRAM bandwidth saturation, while increasing GPU memory usage and
+inter-token latency. BCA addresses this trade-off by selecting
+a batch size that maximizes throughput, avoids the plateau
+
+Throughput vs Latency Trade-off
+
+20
+10
+0
+
+100
+
+200 400 800 1600
+Prompt length
+
+100
+
+200 400 800 1600
+Output length
+
+Fig. 9: Impact on the percentage of stalled cycles in the
+FlashAttention kernel in the decode phase when increasing
+the input and output length separately. The default number
+of input and output tokens are 100 and 100 respectively. We
+use the model OPT-1.3B and we average the values from the
+execution of the attention kernels that run in the first and last
+decode steps.
+region, and satisfies a predefined Service Level Objective
+(SLO). This balanced configuration reduces GPU memory
+usage and frees up resources for other workloads, improving
+overall system efficiency.
+Formally, Equation 2 defines Bopt as the batch size B that
+maximizes throughput T (B), subject to two constraints: (i) the
+latency L(B) must not exceed a specified SLO, and (ii) the
+throughput relative to the optimal throughput T (1) ∗ B must
+remain above a user-specified threshold ϵ. Here, T (B) and
+L(B) represents the throughput and latency observed at batch
+size B, which we determine by benchmarking the model’s
+performance at each batch size, following the online mode
+experimental set-up described in Section IV. Both SLO and ϵ
+are user-defined parameters.
+Bopt = arg max T (B)
+B
+
+ L(B) ≤ SLO,
+subject to
+ T (B) > ϵ
+B∗T (1)
+
+(2)
+
+A. Evaluation of BCA
+Table IV presents the results from BCA evaluation across
+different models with ϵ = 0.1 under two latency SLOs: a
+strict constraint (2× the latency obtained at batch size 32)
+and a relaxed constraint (4× the latency obtained at batch size
+32). Given these user-defined constraints, BCA identifies the
+optimal batch size, avoiding diminishing returns in throughput
+while ensuring that latency constraints are met and GPU
+memory is efficiently utilized. For instance, in OPT-1.3B,
+BCA identifies 96 as the optimal batch size under the strict
+SLO, achieving 83.13% of the throughput obtained at the
+maximum batch size while using only 16.32% of the KV
+cache. Additionally, this optimal point reduces inter-token
+latency by a 18.67%. Figure 10 further illustrates the balance
+between throughput and latency for this case. The chosen Bopt
+aligns closely with the knee-point, where throughput stops
+scaling proportionally with batch size.
+Figure 11 visually illustrates the memory savings achieved
+by BCA under these constraints. The empty KV cache accounts for 63.23% of the total GPU memory in OPT-1.3B,
+
+25
+
+1.0
+
+Throughput Gain
+
+Throughput (tokens/sec)
+
+30
+
+20
+15
+10
+5
+0
+
+20
+
+Optimal Batch: 96
+40
+60
+
+Latency (ms)
+
+Throughput Gain per Batch Increase
+Optimal Batch: 96
+Threshold =0.1
+
+0.8
+0.6
+0.4
+0.2
+0.0
+
+0
+
+200
+
+400
+
+Batch Size
+
+600
+
+800
+
+Fig. 10: (Left) Throughput–latency trade-off for OPT-1.3B,
+highlighting the optimal batch size Bopt under strict latency
+SLO and ϵ = 0.1. (Right) Throughput gain per batch increases
+relative to ideal linear scaling (T (1) ∗ B), highlighting Bopt
+and the threshold ϵ = 0.1.
+45.05% for OPT-2.7B, and 10.51% for Llama-2-7B. In contrast, Llama-2-13B requires all available memory to maximize
+throughput and does not reach the throughput plateau under
+our hardware evaluation setup. Thus, the effectiveness of BCA
+heavily depends on model size, available GPU memory, and
+achievable batch size, with smaller models benefiting the most.
+Model Weights
+KV Cache
+
+Memory Usage (GB)
+
+Idle cycles (%)
+
+40
+
+Extra KV Cache
+Other
+
+60
+40
+20
+0
+
+opt-1.3b
+
+opt-2.7b
+
+llama-2-7b
+
+llama-2-13b
+
+Fig. 11: Memory usage distribution for each model size in our
+64GB GPU environment, considering Bopt under a strict SLO
+and ϵ = 0.1. By default, vLLM allocates 90% of available
+memory, leaving 10% for the model executor (Other).
+Finally, Figure 12 illustrates the impact of request sequence
+length on memory usage. Since GPU DRAM has a fixed capacity, increasing output length causes each batch to consume
+a larger portion of the KV cache. For example, with OPT1.3B a batch of 520 requests uses only 20% of the KV cache
+when each request generates 130 output tokens, but consumes
+over 80% when each request produces 520 tokens. Thus, while
+BCA can free significant memory for smaller models with
+standard output lengths, those gains diminish for unusually
+long outputs.
+B. Model Replication
+In this subsection, we demonstrate how concurrent workloads can utilize the extra GPU memory freed by adopting
+the BCA-recommended batch size. To this end, we instantiate multiple model servers, each allocated an equal portion
+of GPU memory, and distribute incoming requests among
+them. While all replicas experience DRAM read saturation
+during the attention kernel, they can overlap this period with
+
+390 tokens
+520 tokens
+
+opt-2.7b
+
+20000
+10000
+0
+
+llama-2-7b
+
+llama-2-13b
+
+20000
+10000
+0
+
+0
+
+25
+
+50
+
+75
+
+GPU cache usage [%]
+
+100 0
+
+25
+
+50
+
+75
+
+GPU cache usage [%]
+
+100
+
+Fig. 12: Throughput versus KV cache usage for batch sizes
+up to 520 requests, across different output sequence lengths.
+The average ShareGPT output is 338 tokens, so we evaluate
+outputs of 130, 260, 390, and 520 tokens.
+
+execution phases of other replicas that are not facing this
+bottleneck, thereby increasing overall performance. As shown
+in Table I, DRAM read average throughput remains below
+65% across all models during the decoding phase, indicating
+room for optimization. Notably, during the CPU time depicted
+in Figure 6, GPU idle time reaches up to 30% of the decoding
+time for OPT-1.3B, presenting further potential for efficiency
+gain. Additionally, GPU compute resources remain highly
+underutilized, clearly enabling multiple replicas to run on the
+same device.
+To evaluate the impact of replication on LLM serving, we
+tested two configurations. The first one executes decode steps
+from replicas in a first-come, first-served manner (FCFS),
+while the second runs them in parallel using NVIDIA MultiProcess Service (MPS). Figure 13 shows the behavior of these
+two configurations. In the first approach, replicas improve
+GPU resource utilization by filling GPU gaps during CPU
+computations, whereas with MPS, parallel execution of kernel
+operations enables better resource utilization throughout all the
+entire decoding process. Given these advantages, we adopt
+MPS as our replication strategy, and all subsequent results
+follow this configuration.
+Table IV presents the final results of replication over the
+BCA-recommended batch size. Following the previous subsection, we determine Bopt using ϵ = 0.1 and evaluate both strict
+and relaxed latency constraints. Given the memory required for
+Bopt , we incrementally increase the number of replicas until
+the GPU memory is fully utilized. For Llama-2-7B and Llama2-13B, the identified Bopt values do not allow replication, as
+replicating the memory required for Bopt exceeds available
+GPU memory. Overall, the results confirm that replication
+effectively utilizes the GPU memory freed by BCA. Under
+both strict and relaxed SLOs, throughput improves compared
+to a single replica, even surpassing the one from maximum
+batch size (MAX) while using less KV cache. For OPT1.3B, replication under the relaxed configuration achieves
+a 34% throughput increase over MAX, whereas for OPT-
+
+2.7B, the increase reaches 13%. Regarding latency, replication
+increases inter-token latency by an average of 28% across both
+models compared to Bopt . While this ITL increase remains
+significantly lower than of MAX, it is still a factor to be
+considered. However, end-to-end latency decreases, indicating that parallelizing decoding steps across replicas slows
+down each individual step while increasing overall output
+token generation. To contextualize these results, Table IV
+also includes the performance of chunked prefill with MAX
+batch size, a serving optimization technique introduced in
+Section III. As shown, replication achieves comparable or
+even superior performance compared to chunked prefill in both
+models. Future work should explore combining replication
+with chunked prefill to further optimize serving performance
+and assess additional potential benefits in multi-replica setups.
+A closer examination of the GPU metrics in Table IV
+confirms that replication enhances resource utilization. GPU
+compute activity increases, as indicated in the Compute Warps
+in Flight metric. More notably, there is a significant rise in
+average DRAM read, demonstrating that replication helps mitigate DRAM hardware saturation in the attention mechanism.
+Interestingly, in contrast, the MAX batch size achieves similar
+DRAM read values to those observed at Bopt = 96 in both
+models, without any increase. This improvement is primarily
+due to overlapping GPU gaps during CPU computations. As
+shown, the CPU time is reduced by an average of 78% across
+both models when using two replicas. This also explains the
+limited throughput increase when scaling from 2 to 4 replicas
+in OPT-1.3B—since CPU time has been already significantly
+reduced with two replicas, further replication provides diminishing returns in performance gains.
+First replica
+
+Kernel timeline
+
+Throughput (tok/s) Throughput (tok/s)
+
+opt-1.3b
+
+130 tokens
+260 tokens
+
+4205.0
+
+4210.0
+
+Time (ms)
+No replication
+
+4205.0
+
+Second replica
+
+4210.0
+
+Time (ms)
+2 replicas
+
+4205.0
+
+4210.0
+
+Time (ms)
+2 replicas (MPS)
+
+Fig. 13: Timeline of a set of decoding steps in OPT-1.3B model
+under three configurations: no replication, two replicas, and
+two replicas with NVIDIA MPS. Gaps between decode steps
+indicate when a replica is idle. In the absence of replication,
+these gaps represent CPU processing periods during which no
+GPU kernels are running.
+VII. D ISCUSSION
+In this work, we identify the GPU performance bottlenecks
+responsible for throughput plateaus in large-batch LLM inference. We find that the arithmetic intensity of attention kernels
+remains nearly constant as batch size increases, leading to
+DRAM bandwidth saturation at larger batches. This DRAM
+saturation is the principal factor behind the performance
+slowdown beyond a batch-size knee point, leaving most GPU
+
+Serving Metrics
+Model
+
+OPT-1.3B
+
+Replicas
+
+Throughput
+
+ITL
+
+E2E
+
+(reqs)
+
+(#)
+
+(tokens/ms)
+
+(ms)
+
+(s)
+
+MAX
+MAX (with chunked prefill)
+
+1
+1
+1
+2
+4
+1
+2
+
+10.97
+11.86
+9.12
+12.31
+13.17
+10.87
+14.67
+
+73.77
+65.30
+13.78
+18.98
+31.52
+29.26
+37.07
+
+30.39
+26.75
+43.42
+30.64
+24.80
+34.85
+22.11
+
+97.22
+96.71
+15.87
+30.46
+71.07
+37.9
+74.47
+
+1
+1
+1
+2
+1
+2
+
+7.43
+8.32
+6.17
+7.73
+6.60
+8.38
+
+61.60
+53.40
+20.35
+30.64
+25.06
+36.55
+
+46.57
+40.43
+62.63
+46.44
+57.43
+41.39
+
+96.44
+95.81
+28.38
+56.42
+33.41
+77.15
+
+Batch Size
+
+Bopt = 96 - Strict SLO, ϵ = 0.1
+Bopt = 256 - Relaxed SLO, ϵ = 0.1
+MAX
+MAX (with chunked prefill)
+
+OPT-2.7B
+
+GPU Metrics
+KV
+Cache
+Usage
+(%)
+
+Bopt = 96 - Strict SLO, ϵ = 0.1
+Bopt = 128 - Relaxed SLO, ϵ = 0.1
+
+Compute
+Warps
+in Flight
+(%)
+
+DRAM
+Read
+
+CPU
+Time
+
+(%)
+
+(%)
+
+8.17
+9.02
+6.84
+10.91
+13.80
+7.76
+11.67
+
+46.66
+49.23
+47.14
+66.51
+77.34
+47.76
+67.73
+
+36.51
+35.34
+23.11
+5.64
+1.03
+29.10
+7.58
+
+26.80
+28.78
+20.4
+27.09
+21.91
+29.21
+
+58.92
+60.94
+58.70
+77.50
+58.67
+77.36
+
+22.74
+22.10
+15.74
+2.62
+16.08
+3.11
+
+TABLE IV: Serving and GPU metrics for OPT-1.3B and OPT-2.7B, comparing the maximum allowed batch size (MAX) and
+the recommended batch size from BCA (Bopt ). For Bopt , replication is employed to maximize resource utilization—up to four
+replicas for OPT-1.3B and two for OPT-2.7B. Throughput measures the rate of token processing, while CPU time refers to
+periods where no GPU kernels are active. GPU metrics are extracted through the NVIDIA Nsight Systems (2023.2.3) tool.
+
+compute resources underutilized. Additionally, CPU overhead
+grows with batch size—reaching up to 30% of the total
+execution time in some cases, further limiting scalability. Our
+study specifically focuses on the inference behavior of smaller
+LLMs that fit within a single GPU, allowing us to explore
+large batch sizes without multi-GPU communication overhead.
+While these findings are highly relevant for optimizing LLM
+serving for smaller models, we leave as future work the
+exploration of bottlenecks in larger models, where inter-GPU
+communication overheads and increased memory constraints
+will likely play significant roles.
+The proposed Batching Configuration Advisor (BCA) determines a batch size for LLM serving that maximizes throughput
+while adhering to user-defined latency constraints. Unlike
+existing approaches that allocate full GPU memory by default,
+BCA allocates only the memory necessary to achieve the
+optimal batch size. The advisor estimates the optimal configuration in an offline manner, assuming that all requests arrive
+simultaneously. However, real-world serving scenarios exhibit
+variable request patterns. In such scenarios, BCA serves as an
+upper-bound estimator, as it reflects the best-case performance
+achievable under ideal batch conditions. Future work should
+extend BCA to adapt the batch size in an online manner,
+dynamically adjusting memory allocations based on incoming
+request patterns.
+Finally, we demonstrate that the resources freed by BCA
+can be leveraged for concurrent workloads. Specifically, we
+evaluate the impact of running multiple instances in parallel
+on the same GPU. Our replication strategy increases overall
+throughput by 33.72% for OPT-1.3B (with 4 replicas) and
+by 12.78% for OPT-2.7B (with 2 replicas), primarily by
+mitigating GPU idle cycles caused by CPU bottlenecks at
+large batch sizes. This is especially important for multi-
+
+model serving in shared cloud environments. For future work,
+we suggest extending replication strategies to heterogeneous
+workloads with opposite resource usage patterns to LLM
+inference (e.g., high compute utilization but low memory
+demands). Another promising direction is replicating larger
+models across multiple GPUs, requiring solutions for interGPU communication bottlenecks and distributed memory constraints. Together, these strategies pave the way for a more
+efficient and holistic use of GPU resources for LLM serving,
+transforming idling capacity into opportunities for concurrent
+processing and faster inference.
+VIII. C ONCLUSION
+In this work, we conducted an in-depth GPU analysis to
+identify performance bottlenecks that cause the throughput
+plateaus in large-batch inference. Our findings challenge the
+prevailing assumption that large-batch inference transitions
+into a compute-bound regime and fully utilizes compute
+resources; instead, we demonstrate that DRAM bandwidth
+saturation remains the primary bottleneck, leaving significant
+compute resources underutilized. To address this inefficiency,
+we propose a Batching Configuration Advisor (BCA), which
+determines the optimal batch size and prevents unnecessary
+GPU memory allocation. Additionally, we show that freed
+memory from BCA can be leveraged for concurrent workloads
+via GPU sharing techniques (time-sharing and MPS). Specifically, we evaluate replicating smaller LLMs and running
+multiple instances to improve GPU utilization by overlapping operations, mitigating DRAM saturation, and improving
+serving throughput. Our findings challenge conventional LLM
+inference assumptions and provide practical strategies for
+optimizing GPU efficiency through optimal batching and GPU
+sharing.
+
+ACKNOWLEDGMENTS
+This work has been partially financed by grant agreement
+EU-HORIZON GA.101095717 and by the EU-HORIZON
+MSCA programme under grant agreement EU-HORIZON
+MSCA GA.101086248. Also, it has been partially financed by Generalitat de Catalunya (AGAUR) under grant
+agreement 2021-SGR-00478, by Severo Ochoa Center of
+Excellence CEX-2021-001148-S-20-3, and by the Spanish Ministry of Science (MICINN), the Research State
+Agency (AEI) and European Regional Development Funds
+(ERDF/FEDER) under grant agreement PID2021-126248OBI00, MCIN/AEI/10.13039/ 501100011033/ FEDER, UE.
+R EFERENCES
+[1] A. Liu, B. Feng, B. Xue, B. Wang, B. Wu, C. Lu, C. Zhao, C. Deng,
+C. Zhang, C. Ruan et al., “Deepseek-v3 technical report,” arXiv preprint
+arXiv:2412.19437, 2024.
+[2] G. Team, P. Georgiev, V. I. Lei, R. Burnell, L. Bai, A. Gulati, G. Tanzer,
+D. Vincent, Z. Pan, S. Wang et al., “Gemini 1.5: Unlocking multimodal
+understanding across millions of tokens of context,” arXiv preprint
+arXiv:2403.05530, 2024.
+[3] D. Guo, D. Yang, H. Zhang, J. Song, R. Zhang, R. Xu, Q. Zhu, S. Ma,
+P. Wang, X. Bi et al., “Deepseek-r1: Incentivizing reasoning capability
+in llms via reinforcement learning,” arXiv preprint arXiv:2501.12948,
+2025.
+[4] W. Kwon, Z. Li, S. Zhuang, Y. Sheng, L. Zheng, C. H. Yu, J. Gonzalez,
+H. Zhang, and I. Stoica, “Efficient memory management for large
+language model serving with pagedattention,” in Proceedings of the 29th
+Symposium on Operating Systems Principles, 2023, pp. 611–626.
+[5] G.-I. Yu, J. S. Jeong, G.-W. Kim, S. Kim, and B.-G. Chun, “Orca: A
+distributed serving system for transformer-based generative models,” in
+16th USENIX Symposium on Operating Systems Design and Implementation (OSDI 22), 2022, pp. 521–538.
+[6] A. Agrawal, N. Kedia, A. Panwar, J. Mohan, N. Kwatra, B. S. Gulavani,
+A. Tumanov, and R. Ramjee, “Taming throughput-latency tradeoff in llm
+inference with sarathi-serve,” arXiv preprint arXiv:2403.02310, 2024.
+[7] Z. Yuan, Y. Shang, Y. Zhou, Z. Dong, Z. Zhou, C. Xue, B. Wu, Z. Li,
+Q. Gu, Y. J. Lee et al., “Llm inference unveiled: Survey and roofline
+model insights,” arXiv preprint arXiv:2402.16363, 2024.
+[8] S. Zhang, S. Roller, N. Goyal, M. Artetxe, M. Chen, S. Chen, C. Dewan,
+M. Diab, X. Li, X. V. Lin et al., “Opt: Open pre-trained transformer
+language models,” arXiv preprint arXiv:2205.01068, 2022.
+[9] T. Brown, B. Mann, N. Ryder, M. Subbiah, J. D. Kaplan, P. Dhariwal,
+A. Neelakantan, P. Shyam, G. Sastry, A. Askell et al., “Language models are few-shot learners,” Advances in neural information processing
+systems, vol. 33, pp. 1877–1901, 2020.
+[10] H. Touvron, T. Lavril, G. Izacard, X. Martinet, M.-A. Lachaux,
+T. Lacroix, B. Rozière, N. Goyal, E. Hambro, F. Azhar et al.,
+“Llama: Open and efficient foundation language models,” arXiv preprint
+arXiv:2302.13971, 2023.
+[11] A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez,
+Ł. Kaiser, and I. Polosukhin, “Attention is all you need,” Advances in
+neural information processing systems, vol. 30, 2017.
+[12] T. Dao, D. Fu, S. Ermon, A. Rudra, and C. Ré, “Flashattention: Fast and
+memory-efficient exact attention with io-awareness,” Advances in Neural
+Information Processing Systems, vol. 35, pp. 16 344–16 359, 2022.
+[13] P. G. Recasens, Y. Zhu, C. Wang, E. K. Lee, O. Tardieu, A. Youssef,
+J. Torres, and J. L. Berral, “Towards pareto optimal throughput in
+small language model serving,” in Proceedings of the 4th Workshop
+on Machine Learning and Systems, 2024, pp. 144–152.
+[14] HuggingFace, “Text generation inference,” https://huggingface.co/docs/
+text-generation-inference/index, 2023.
+[15] R. Y. Aminabadi, S. Rajbhandari, A. A. Awan, C. Li, D. Li, E. Zheng,
+O. Ruwase, S. Smith, M. Zhang, J. Rasley et al., “Deepspeed-inference:
+enabling efficient inference of transformer models at unprecedented
+scale,” in SC22: International Conference for High Performance Computing, Networking, Storage and Analysis. IEEE, 2022, pp. 1–15.
+[16] Microsoft,
+“Deepspeed-fastgen,”
+https://github.com/microsoft/
+DeepSpeed/tree/master/blogs/deepspeed-fastgen, 2023.
+
+[17] Z. Li, L. Zheng, Y. Zhong, V. Liu, Y. Sheng, X. Jin, Y. Huang, Z. Chen,
+H. Zhang, J. E. Gonzalez et al., “Alpaserve: Statistical multiplexing
+with model parallelism for deep learning serving,” arXiv preprint
+arXiv:2302.11665, 2023.
+[18] NVIDIA,
+“Fastertransformer,”
+https://github.com/NVIDIA/
+FasterTransformer, 2023.
+[19] G. Xiao, J. Lin, M. Seznec, H. Wu, J. Demouth, and S. Han,
+“Smoothquant: Accurate and efficient post-training quantization for large
+language models,” in International Conference on Machine Learning.
+PMLR, 2023, pp. 38 087–38 099.
+[20] E. Frantar, S. Ashkboos, T. Hoefler, and D. Alistarh, “Gptq: Accurate
+post-training quantization for generative pre-trained transformers,” arXiv
+preprint arXiv:2210.17323, 2022.
+[21] Y. Sheng, L. Zheng, B. Yuan, Z. Li, M. Ryabinin, B. Chen, P. Liang,
+C. Ré, I. Stoica, and C. Zhang, “Flexgen: High-throughput generative
+inference of large language models with a single gpu,” in International
+Conference on Machine Learning. PMLR, 2023, pp. 31 094–31 116.
+[22] N. Shazeer, A. Mirhoseini, K. Maziarz, A. Davis, Q. Le, G. Hinton,
+and J. Dean, “Outrageously large neural networks: The sparsely-gated
+mixture-of-experts layer,” arXiv preprint arXiv:1701.06538, 2017.
+[23] X. Ma, G. Fang, and X. Wang, “Llm-pruner: On the structural pruning
+of large language models,” Advances in neural information processing
+systems, vol. 36, pp. 21 702–21 720, 2023.
+[24] Y. Leviathan, M. Kalman, and Y. Matias, “Fast inference from transformers via speculative decoding,” in International Conference on Machine
+Learning. PMLR, 2023, pp. 19 274–19 286.
+[25] N. Shazeer, “Fast transformer decoding: One write-head is all you need,”
+arXiv preprint arXiv:1911.02150, 2019.
+[26] J. Ainslie, J. Lee-Thorp, M. de Jong, Y. Zemlyanskiy, F. Lebrón, and
+S. Sanghai, “Gqa: Training generalized multi-query transformer models
+from multi-head checkpoints,” arXiv preprint arXiv:2305.13245, 2023.
+[27] Y. Jin, C.-F. Wu, D. Brooks, and G.-Y. Wei, “s3 : Increasing gpu
+utilization during generative inference for higher throughput,” arXiv
+preprint arXiv:2306.06000, 2023.
+[28] I. Gim, G. Chen, S.-s. Lee, N. Sarda, A. Khandelwal, and L. Zhong,
+“Prompt cache: Modular attention reuse for low-latency inference,”
+arXiv preprint arXiv:2311.04934, 2023.
+[29] L. Zheng, L. Yin, Z. Xie, C. L. Sun, J. Huang, C. H. Yu, S. Cao,
+C. Kozyrakis, I. Stoica, J. E. Gonzalez et al., “Sglang: Efficient execution of structured language model programs,” Advances in Neural
+Information Processing Systems, vol. 37, pp. 62 557–62 583, 2024.
+[30] B. Li, Y. Jiang, V. Gadepally, and D. Tiwari, “Llm inference serving: Survey of recent advances and opportunities,” arXiv preprint
+arXiv:2407.12391, 2024.
+[31] ShareGPT, “Sharegpt,” https://sharegpt.com/, 2023.
+[32] B. Lefaudeux, F. Massa, D. Liskovich, W. Xiong, V. Caggiano,
+S. Naren, M. Xu, J. Hu, M. Tintore, S. Zhang, P. Labatut, D. Haziza, L. Wehrstedt, J. Reizenstein, and G. Sizov, “xformers: A modular and hackable transformer modelling library,” https://github.com/
+facebookresearch/xformers, 2022.
+
+

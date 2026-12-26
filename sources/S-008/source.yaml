@@ -1,0 +1,15 @@
+id: S-008
+schema_version: "1.0"
+type: web
+status: active
+csl:
+  type: webpage
+  title: "256 samples per setting: batching against several processes on one L40S (research-gpu-colocation pilot)"
+  author: [{literal: "NEU DataSpark"}]
+  issued: {date-parts: [[2026, 12, 24]]}
+url: https://github.com/paperflow-org/research-gpu-colocation/blob/049ff3e/notes/total-256.md
+accessed: 2026-12-25
+tags: []
+copy: {file: original.md, sha256: b4d200fa904cd7d33bdf60ec6fa4f574af97218e06c5de1a451370f488dfbb0c, text: text.txt, text_sha256: b4d200fa904cd7d33bdf60ec6fa4f574af97218e06c5de1a451370f488dfbb0c}
+license_note: "Copyright 2026 NEU DataSpark, CC BY 4.0. A copy of notes/total-256.md of paperflow-org/research-gpu-colocation at commit 049ff3e."
+verified: {status: verified, by: kun-yu, date: 2026-12-25, method: read}

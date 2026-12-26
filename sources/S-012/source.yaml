@@ -1,0 +1,13 @@
+id: S-012
+schema_version: "1.0"
+type: paper
+status: active
+csl:
+  type: article-journal
+  title: "BatchLLM: Optimizing Large Batched LLM Inference with Global Prefix Sharing and Throughput-oriented Token Batching"
+  author: [{family: "Zheng", given: "Zhen"}, {family: "Ji", given: "Xin"}, {family: "Fang", given: "Taosong"}, {family: "Zhou", given: "Fanghao"}, {family: "Liu", given: "Chuanjie"}, {family: "Peng", given: "Gang"}]
+  issued: {date-parts: [[2024, 11, 29]]}
+url: https://arxiv.org/abs/2412.03594
+tags: []
+accessed: 2026-12-25
+verified: {status: unverified, by: kun-yu, date: 2026-12-25, method: quote-check}

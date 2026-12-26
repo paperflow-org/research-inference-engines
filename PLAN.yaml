@@ -1,4 +1,5 @@
 schema_version: "1.0"
 assignments:
   - {hypothesis: H-001, stage: innovation, assignee: kun-yu}
+  - {hypothesis: H-001, stage: questions, assignee: kun-yu}
   - {hypothesis: H-002, stage: innovation, assignee: kun-yu}
