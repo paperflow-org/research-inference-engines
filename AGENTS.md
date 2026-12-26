@@ -12,7 +12,7 @@ A Paperflow study (`STUDY.yaml`, name `inference-engines`) of whether the infere
 - Keep compute utilization and memory occupancy apart.
 - Write everything in English. Commit subjects use conventional prefixes (`feat:`, `docs:`, `chore:`).
 - Do not commit model weights, corpora, `.paperflow/`, secrets or account details.
-- GPU runs go to the Explorer cluster (Slurm). Do not start them unless asked.
+- GPU runs go to the Explorer cluster (Slurm). Do not start them unless asked. The Slurm job scripts are in `tools/hpc/` (`probe`, `trial`, `tune`); the tuning entry points are `tools/hpc/tune/prepare.sbatch` and `tools/hpc/tune/tune.sbatch`.
 - `.gitea/workflows/sync-main.yml` fast-forwards GitHub's `main` to the NAS `main`. Push to `origin`; never force-push.
 
 ## Checks
