@@ -161,7 +161,10 @@ def trtllm(workload, p):
     if S.get("use_python_scheduler"):
         kw["scheduler_config"] = SchedulerConfig(use_python_scheduler=True)
     if workload == "asr":
-        kv.setdefault("cross_kv_cache_fraction", 0.5)          # required (batch-settings)
+        # required: without any one of these three, speech does not run (batch-settings)
+        kv.setdefault("cross_kv_cache_fraction", 0.5)
+        kv.setdefault("enable_block_reuse", False)
+        kw.setdefault("max_input_len", 1500)
     else:
         kw["max_seq_len"] = MAX_LEN
     if kv:

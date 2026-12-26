@@ -90,6 +90,8 @@ definitions:
   reading: A trial draws one value for every setting of its program and workload, each independently and uniformly from the list. The word default leaves the setting unset, so the program's default configuration (batch-settings) applies.
   names: Names are those of the installed version. vllm, sglang and lmdeploy settings are engine arguments; trtllm free_gpu_memory_fraction and cross_kv_cache_fraction belong to KvCacheConfig; max settings are max serve options.
   items_per_call: batch_size is how many inputs go into one call (diffusers, TensorRT-LLM image generation) or into BatchedInferencePipeline (faster-whisper, used only when mode is batched). num_workers is faster-whisper's worker count, fed by the same number of client threads.
+  redrawn: For TensorRT-LLM image generation, a draw with attention_backend FLASHINFER, cuda_graph true and batch_size above 1 is drawn again, because that combination does not run (FlashInfer cannot plan a batched prefill while a CUDA graph is being captured).
+  checked: Every value was run at least once on an L40S before the rule of H-001 was frozen (tools/hpc/trial). This shows that the settings start and give sane output, not how fast they are.
   sglang_images: batching_max_size above 1 needs SGLang's server, so such a trial serves the model and sends every prompt at once; the default runs DiffGenerator with one prompt per call.
 changes:
   - version: 1

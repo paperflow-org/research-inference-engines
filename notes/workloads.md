@@ -11,10 +11,9 @@ Chosen by the study owner. Every model has to fit on one NVIDIA L40S (46068 MiB)
 
 The software lists come from model code in each repository on 2026-12-25. All 19 pairs ran on an L40S the same day, 5 of them only with a changed setting; see [install-probe.md](install-probe.md).
 
-## To check before the decision rule is frozen
+## Notes for the runs
 
-- The two open points in [install-probe.md](install-probe.md): the TensorRT-LLM speech default and the tuning search spaces.
-- Settings and measurement are drafted in [rules/batch-settings.yaml](../rules/batch-settings.yaml) and [rules/measurement.yaml](../rules/measurement.yaml). faster-whisper's default is one file at a time, and its batched pipeline is open to tuning.
+- Settings, measurement and search spaces are in [rules/batch-settings.yaml](../rules/batch-settings.yaml), [rules/measurement.yaml](../rules/measurement.yaml) and [rules/tuning-space.yaml](../rules/tuning-space.yaml). faster-whisper's default is one file at a time, and its batched pipeline is open to tuning.
 - LMDeploy and MAX have no Whisper transcription, so speech recognition leaves them out. LMDeploy's `whisper.py` holds encoder layers only.
 - faster-whisper runs a CTranslate2 conversion of the weights; record the conversion and keep FP16.
 - Image outputs differ between programs for the same seed (S-014 reports about 12.5 dB PSNR against diffusers), so image quality needs a measure that does not compare pixels.

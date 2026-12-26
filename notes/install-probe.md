@@ -75,15 +75,24 @@ Peak occupancy during image generation:
 
 The diffusers figure is for a batch of 4, so it does not compare with the others. SGLang-Diffusion turned component offload off by itself (`dit_cpu_offload=False`). Another project reported a peak of 64.7 GiB for it on an H100 (S-014); we did not see that here.
 
-## Before the decision rule is frozen
+## Default settings and search spaces
 
-The study owner agreed that a setting a program cannot run without counts as part of its default configuration. The rule in H-001 is drafted, with its settings in [`rules/batch-settings.yaml`](../rules/batch-settings.yaml) and [`rules/measurement.yaml`](../rules/measurement.yaml). Two things are left:
+The study owner agreed that a setting a program cannot run without counts as part of its default configuration. The rule in H-001 takes its settings from [`rules/batch-settings.yaml`](../rules/batch-settings.yaml), [`rules/measurement.yaml`](../rules/measurement.yaml) and [`rules/tuning-space.yaml`](../rules/tuning-space.yaml).
 
-- **TensorRT-LLM speech.** The run that worked used many settings. The default in the rule keeps only `cross_kv_cache_fraction`, the one TensorRT-LLM's source asks for, and that smaller set has not been run.
-- **Search spaces.** `rules/tuning-space.yaml`, the settings tuning draws from for each program and workload, is not written yet.
+Every value in the search spaces was run at least once on an L40S, on the probe's small inputs ([`tools/hpc/trial/`](../tools/hpc/trial/)). The runs show that the settings start and give sane output. They say nothing about speed. Parameter names and defaults were read from the installed versions with `dump.sbatch`.
+
+What the runs changed:
+
+- **TensorRT-LLM speech needs three settings**, where the draft rule had one. It fails without `cross_kv_cache_fraction: 0.5`, without `enable_block_reuse: false` (`use_python_scheduler` also avoids that crash, but changes the scheduler) and without `max_input_len: 1500` (the default of 1024 is shorter than Whisper's encoder input). With the three, the word error rate on the probe's utterances is 1.51%.
+- **SGLang image batching needs its server.** The offline `DiffGenerator` works through a list one request at a time, so a trial with `batching_max_size` above 1 runs `sglang serve`.
+- **SGLang image generation with `torch.compile` is slow to start.** The first run with batching 2 did not finish in 10 minutes; a later one took under 4 minutes with the compile cache filled. A trial has 30 minutes.
+- **One combination does not run.** TensorRT-LLM image generation fails with FlashInfer attention, CUDA graphs and a batch above 1 together. Each of the three settings works without the others, so such a draw is drawn again.
+- **faster-whisper's library default is a beam of 5 with temperature fallback.** The study decodes greedily with one beam, as for the other programs.
 
 The image generators are separate implementations that share some components; see [image-engines.md](image-engines.md).
 
 ## Scripts
 
-[`tools/hpc/probe/`](../tools/hpc/probe/) holds the Slurm jobs, submitted with `WORK` set to a scratch directory, in this order: `fetch.sbatch` (models, audio, Python environments), `pull.sbatch` (`NAMES` lists images), `max-contrib.sbatch`, `prepare.sbatch` (inputs), then `run-all.sbatch`, or `run.sbatch` with `ENGINE` and `LOADS`. Finished runs are skipped when a job is submitted again. `followup.sbatch` is the follow-up run: the SGLang speech settings and the common length limit (`MAX_LEN`).
+[`tools/hpc/probe/`](../tools/hpc/probe/) holds the Slurm jobs, submitted with `WORK` set to a scratch directory, in this order: `fetch.sbatch` (models, audio, Python environments), `pull.sbatch` (`NAMES` lists images), `max-contrib.sbatch`, `prepare.sbatch` (inputs), then `run-all.sbatch`, or `run.sbatch` with `ENGINE` and `LOADS`. Finished runs are skipped when a job is submitted again. `followup.sbatch` is the follow-up run: the SGLang speech settings and the common length limit (`MAX_LEN`). `dump.sbatch` prints each installed program's settings.
+
+[`tools/hpc/trial/`](../tools/hpc/trial/) runs one configuration per process. `make_smoke.py` writes `smoke.tsv` from the search spaces; `smoke.sbatch` runs it (`ENGINES` picks the programs, `ROWS` another list, `TIMEOUT` the limit in seconds).
