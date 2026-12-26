@@ -1,0 +1,4 @@
+Qwen/Qwen3-8B b968826d9c46dd6066d109eabc6255188de91218
+openai/whisper-large-v3-turbo 41f01f3fe87f28c78e2fbf8b568835947dd65ed9
+black-forest-labs/FLUX.2-klein-4B e7b7dc27f91deacad38e78976d1f2b499d76a294
+Qwen/Qwen3-VL-8B-Instruct 0c351dd01ed87e9c1b53cbc748cba10e6187ff3b
