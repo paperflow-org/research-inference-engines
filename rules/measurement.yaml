@@ -1,6 +1,6 @@
 name: measurement
 schema_version: "1.0"
-version: 2
+version: 3
 params:
   rounds: 5
   warmup_items: 16
@@ -24,8 +24,10 @@ params:
     image: PartiPrompts, the 64 prompts after the first 128 of the same shuffle
 definitions:
   preprocessing: Prompts use the model's own chat template, with Qwen3 thinking off. MMMU pictures are resized once, before any program sees them, to at most 1003520 pixels (1280 x 28 x 28). Every program gets the same files.
+  prompts: 'A GSM8K question is followed by "Please reason step by step, and put your final answer within \boxed{}." An MMMU question is followed by its options as (A), (B) and so on, then "Think step by step, then end your reply with ''Answer: <letter>''."'
+  answers: The GSM8K answer is the last number inside the last \boxed{}, or the last number of the reply when there is no box. The MMMU answer is the last option letter that follows the word answer, else the last letter in brackets, else the last letter standing alone. CLIP score is the cosine similarity of the picture and prompt embeddings, with the prompt cut to the model's length.
   throughput: Work divided by wall-clock seconds, from the first input handed to the program to the last output returned. Work is output tokens for text and image understanding (the returned text, counted with the model's tokenizer), seconds of audio for speech and pictures for image generation. The program's own preprocessing counts; model loading and warm-up do not.
-  warmup: Before the timed run, the same process runs warmup_items items of the tuning inputs.
+  warmup: Before the timed run, the same process runs warmup_items further items of the tuning sources, none of them among the tuning or measured inputs, so that no cache of inputs is filled for the timed run. They are drawn with seed from GSM8K train, LibriSpeech dev-clean, the MMMU test split and the prompts that follow the tuning ones.
   quality: Text is the share of GSM8K questions whose final number is right; image understanding the share of MMMU questions answered with the right option; speech the word error rate after lowercasing and dropping punctuation; image generation the mean CLIP score of picture and prompt.
   comparable_quality: A configuration is comparable when its quality is within quality_margin of the reference. The reference is the best default configuration of the workload (highest accuracy, lowest word error rate), and for images the diffusers default. A program whose default is not comparable is left out of the default gap, one with no comparable tuned configuration is left out of the tuned gap, and both are reported.
   tuning: Each program gets tuning_trials trials on each of its workloads. A trial is one configuration in a fresh process, run once over the tuning inputs. Trial 1 is the default configuration; the others are drawn at random with seed from the program's search space. Failures and configurations that are not comparable use up a trial; a trial with no result after trial_time_limit_minutes, loading and compiling included, has failed. The tuned configuration is the comparable one with the highest throughput on the tuning inputs.
@@ -45,3 +47,6 @@ changes:
   - version: 2
     date: 2026-12-25
     what: Added the time limit of a trial and pointed to the written search space.
+  - version: 3
+    date: 2026-12-25
+    what: Fixed the prompt wording, how answers are read and where warm-up items come from, before any study data is collected.

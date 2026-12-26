@@ -5,6 +5,8 @@ status: active
 derived_from: []
 method:
   protocol: method.md
+  collect: tools/hpc/tune/tune.sbatch, then tools/hpc/tune/collect.py
+  params: {trials_per_pair: 20, pairs: 19, seed: 20261225, warmup_items: 16}
   cites: []
 runs: runs.csv
 raw:

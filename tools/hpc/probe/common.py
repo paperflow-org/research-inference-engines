@@ -2,7 +2,8 @@
 import base64, io, json, os, re, sys, time, traceback
 from pathlib import Path
 
-WORK = Path(os.environ["WORK"]); IN = WORK / "probe-inputs"; OUT = Path(os.environ["OUT"])
+WORK = Path(os.environ["WORK"]); OUT = Path(os.environ["OUT"])
+IN = Path(os.environ.get("INPUTS") or WORK / "probe-inputs")
 MODELS = {"text": "Qwen3-8B", "asr": "whisper-large-v3-turbo", "image": "FLUX.2-klein-4B", "vlm": "Qwen3-VL-8B-Instruct"}
 # Common length limit (prompt plus output) for text and image understanding; 0 keeps each program's default.
 MAX_LEN = int(os.environ.get("MAX_LEN") or 0)
