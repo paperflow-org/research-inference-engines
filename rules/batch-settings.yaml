@@ -1,6 +1,6 @@
 name: batch-settings
 schema_version: "1.0"
-version: 4
+version: 5
 params:
   max_request_tokens: 4096
   max_recording_seconds: 30
@@ -11,10 +11,11 @@ params:
   default_required_settings:
     sglang_asr: {chunked_prefill_size: -1}
     trtllm_asr: {cross_kv_cache_fraction: 0.5, enable_block_reuse: false, max_input_len: 1500}
+    max_vlm: {max_batch_size: 32, device_memory_utilization: 0.7}
 definitions:
   length_limit: Every text-processing and image-understanding request is limited to max_request_tokens tokens, prompt and output together, in every program, both at default settings and during tuning. Inputs that would pass the limit are not used. Image generation is not affected. Speech recognition uses no recording longer than max_recording_seconds, the window of Whisper, in any program, because TensorRT-LLM refuses a longer one.
   how_the_limit_is_set: vLLM max_model_len; SGLang context_length; TensorRT-LLM max_seq_len; LMDeploy session_len, keeping the backend LMDeploy picks by itself (TurboMind for Qwen3, PyTorch engine for Qwen3-VL); MAX --max-length.
-  default_configuration: A program's default configuration is its own defaults, plus the length limit, the precision above and the settings without which it cannot run the workload (default_required_settings). Environment fixes that change no setting of the program, such as the MAX max-contrib package and writable directory, are part of it too. Both entries were checked to run speech. TensorRT-LLM speech fails when any one of its three settings is left out.
+  default_configuration: A program's default configuration is its own defaults, plus the length limit, the precision above and the settings without which it cannot run the workload (default_required_settings). Environment fixes that change no setting of the program, such as the MAX max-contrib package and writable directory, are part of it too. The two speech entries were checked to run speech, and TensorRT-LLM speech fails when any one of its three settings is left out. MAX image understanding runs out of memory in its vision encoder when either of its two settings is left out. They are the fastest of the working combinations tried (a batch of 128 at 0.5 also ran, and so did a batch of 4 alone, both slower).
   submission: All inputs exist when the run starts. A program that queues requests itself gets all of them at once. Where a list is one fixed tensor batch (diffusers, TensorRT-LLM image generation) or there is no list input (faster-whisper), the default is one item per call. SGLang's and vLLM-Omni's offline image entries work through a list one request at a time, so they are called once per prompt. How many items go into one call or batch is a setting that tuning may change. faster-whisper's BatchedInferencePipeline is one of those choices.
   what_tuning_may_change: Batching, scheduling, memory use, attention implementation and compilation. It may not change the weights or their precision, add a second model, or skip computation (quantization, step caching, fewer steps, speculative decoding).
 changes:
@@ -30,3 +31,6 @@ changes:
   - version: 4
     date: 2026-12-26
     what: Left out recordings longer than 30 seconds, decided by the study owner after the default speech trials showed that TensorRT-LLM refuses them. Those speech trials were run again.
+  - version: 5
+    date: 2026-12-26
+    what: Added the two settings MAX image understanding needs, after its default trial and single-setting changes ran out of memory. Chosen as the fastest working combination tried, after seeing its run times and before any other tuning trial of this pair.

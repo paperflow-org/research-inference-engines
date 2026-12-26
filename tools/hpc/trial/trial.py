@@ -265,6 +265,10 @@ def lmdeploy(workload, p):
 def max_(workload, p):
     import run_max as mx
     kw = pick("max_batch_size", "max_batch_input_tokens", "device_memory_utilization")
+    if workload == "vlm":
+        # required: the vision encoder runs out of memory without either one (batch-settings)
+        kw.setdefault("max_batch_size", 32)
+        kw.setdefault("device_memory_utilization", 0.7)
     extra = flags(kw) + (["--max-length", str(MAX_LEN)] if workload != "image" else [])
     with p.phase("load"):
         serve(["max", "serve", "--model", c.model(workload), *extra], mx.BASE + "/health")
