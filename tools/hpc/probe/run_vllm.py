@@ -4,6 +4,7 @@ import sys, common as c
 def llm(workload, attempt):
     from vllm import LLM
     kw = [{}, {"max_model_len": 4096}, {"max_model_len": 4096, "gpu_memory_utilization": 0.95}][attempt]
+    if c.MAX_LEN and workload in ("text", "vlm"): kw = {**kw, "max_model_len": c.MAX_LEN}
     return LLM(model=c.model(workload), **kw), kw
 
 def text(a):

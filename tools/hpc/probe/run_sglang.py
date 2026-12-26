@@ -3,6 +3,7 @@ import glob, os, subprocess, time, common as c
 def engine(workload, attempt):
     import sglang as sgl
     kw = [{}, {"context_length": 4096}, {"context_length": 4096, "mem_fraction_static": 0.7}][attempt]
+    if c.MAX_LEN and workload in ("text", "vlm"): kw = {**kw, "context_length": c.MAX_LEN}
     return sgl.Engine(model_path=c.model(workload), **kw), kw
 
 def text(a):
@@ -25,7 +26,10 @@ def asr(a):
     # transcription is only exposed through the server
     import requests
     from concurrent.futures import ThreadPoolExecutor
-    p = c.Probe(); extra, workers = [([], 32), (["--disable-radix-cache"], 32), (["--disable-radix-cache"], 1)][a]
+    p = c.Probe(); extra, workers = [
+        ([], 32), (["--disable-radix-cache"], 32), (["--disable-radix-cache"], 1),
+        # the default chunk of 4096 tokens cuts a 1500-token Whisper encoder input in two, which crashes the scheduler
+        (["--chunked-prefill-size", "-1"], 32), (["--chunked-prefill-size", "65536"], 32)][a]
     base = "http://127.0.0.1:30017"
     with p.phase("load"):
         srv = subprocess.Popen(["python3", "-m", "sglang.launch_server", "--model-path", c.model("asr"), "--host", "127.0.0.1", "--port", "30017", *extra])

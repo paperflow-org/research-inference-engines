@@ -4,6 +4,8 @@ from pathlib import Path
 
 WORK = Path(os.environ["WORK"]); IN = WORK / "probe-inputs"; OUT = Path(os.environ["OUT"])
 MODELS = {"text": "Qwen3-8B", "asr": "whisper-large-v3-turbo", "image": "FLUX.2-klein-4B", "vlm": "Qwen3-VL-8B-Instruct"}
+# Common length limit (prompt plus output) for text and image understanding; 0 keeps each program's default.
+MAX_LEN = int(os.environ.get("MAX_LEN") or 0)
 WHISPER_PROMPT = "<|startoftranscript|><|en|><|transcribe|><|notimestamps|>"
 
 
@@ -76,7 +78,7 @@ class Probe:
         return _T()
 
     def done(self, workload, outputs, settings):
-        r = {"ok": True, "settings": settings, **self.times, "check": check(workload, outputs)}
+        r = {"ok": True, "settings": settings, "max_len": MAX_LEN, **self.times, "check": check(workload, outputs)}
         Path(os.environ["RESULT"]).write_text(json.dumps(r))
         print("RESULT", json.dumps(r), flush=True)
 

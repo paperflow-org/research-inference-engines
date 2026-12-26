@@ -1,0 +1,12 @@
+name: batch-settings
+schema_version: "1.0"
+version: 1
+params:
+  max_request_tokens: 4096
+definitions:
+  length_limit: Every text-processing and image-understanding request is limited to max_request_tokens tokens, prompt and output together, in every program, both at default settings and during tuning. Inputs that would pass the limit are not used. Speech recognition and image generation are not affected.
+  how_it_is_set: vLLM max_model_len; SGLang context_length; TensorRT-LLM max_seq_len; LMDeploy session_len, keeping the backend LMDeploy picks by itself (TurboMind for Qwen3, PyTorch engine for Qwen3-VL); MAX --max-length.
+changes:
+  - version: 1
+    date: 2026-12-25
+    what: Created with a common length limit, because vLLM, TensorRT-LLM and MAX could not start Qwen3-VL at the model's own maximum length (notes/install-probe.md).

@@ -1,5 +1,6 @@
 #!/bin/bash
 # GPU job: every workload of one program on one L40S, one process each. ENGINE and LOADS are set at submit time.
+# Optional: MAX_LEN (common length limit, results go to <engine>-len<N>), MAXTRIES, ATTEMPTS ("3 4").
 #SBATCH -p sharing
 #SBATCH --gres=gpu:l40s:1
 #SBATCH -c 8
@@ -9,7 +10,7 @@ set -uo pipefail
 : "${WORK:?}" "${ENGINE:?}" "${LOADS:?}"
 # Compute nodes set a Squid proxy that answers requests to 127.0.0.1 with 403; everything here is local.
 unset http_proxy https_proxy ftp_proxy all_proxy HTTP_PROXY HTTPS_PROXY FTP_PROXY ALL_PROXY
-export OUT="$WORK/probe-out/$ENGINE"; mkdir -p "$OUT" "$WORK/homes/$ENGINE"
+export OUT="$WORK/probe-out/$ENGINE${MAX_LEN:+-len$MAX_LEN}"; mkdir -p "$OUT" "$WORK/homes/$ENGINE"
 UUID=$(nvidia-smi -i "${CUDA_VISIBLE_DEVICES%%,*}" --query-gpu=uuid --format=csv,noheader)
 export CUDA_VISIBLE_DEVICES=$UUID
 nvidia-smi -i "$UUID" --query-gpu=name,memory.total,memory.used,driver_version --format=csv,noheader | tee "$OUT/gpu.txt"
@@ -19,7 +20,7 @@ case $ENGINE in
   vllm|sglang|trtllm|lmdeploy|max|vllm-omni)
     SIF="$WORK/sif/$ENGINE.sif"
     IN=(apptainer exec --nv --cleanenv --home "$WORK/homes/$ENGINE" -B "$WORK" --pwd "$PWD"
-        --env "WORK=$WORK,OUT=$OUT,ENGINE=$ENGINE,HF_HUB_OFFLINE=1,PYTHONNOUSERSITE=1,CUDA_VISIBLE_DEVICES=$UUID")
+        --env "WORK=$WORK,OUT=$OUT,ENGINE=$ENGINE,HF_HUB_OFFLINE=1,PYTHONNOUSERSITE=1,CUDA_VISIBLE_DEVICES=$UUID,MAX_LEN=${MAX_LEN:-}")
     # MAX writes into /opt/venv (Mojo cache, modular.cfg); --writable-tmpfs is too small for that, so the
     # overlay lives on the node's disk. Qwen3 text models also need the max-contrib package (max-contrib.sbatch).
     if [ "$ENGINE" = max ]; then
@@ -42,7 +43,8 @@ script=run_${ENGINE//-/}.py; [ "$ENGINE" = vllm-omni ] && script=run_omni.py
 
 n=${TRIES[$ENGINE]}; [ -n "${MAXTRIES:-}" ] && ((MAXTRIES < n)) && n=$MAXTRIES
 for load in $LOADS; do
-  for ((a = 0; a < n; a++)); do
+  # ATTEMPTS runs exactly those configurations, whether or not an earlier one worked
+  for a in ${ATTEMPTS:-$(seq 0 $((n - 1)))}; do
     res="$OUT/$load-a$a.json"; log="$OUT/$load-a$a.log"; mem="$OUT/$load-a$a.mem"
     [ -s "$res" ] && grep -q '"ok": true' "$res" && break
     # a failure is repeated only once the program's script has changed since
@@ -61,7 +63,7 @@ for load in $LOADS; do
     sleep 5
     [ -s "$res" ] || echo "{\"ok\": false, \"error\": \"no result, exit $rc\"}" > "$res"
     echo "== $ENGINE $load attempt $a: rc=$rc $(( $(date +%s) - start ))s peak_MiB=$(sort -n "$mem" | tail -1) $(cut -c1-300 "$res")"
-    grep -q '"ok": true' "$res" && break
+    grep -q '"ok": true' "$res" && { [ -n "${ATTEMPTS:-}" ] || break; continue; }
     grep -iE 'error|exception|out of memory|not supported|no kernel' "$log" | grep -v '^ *$' | tail -4 | cut -c1-240
   done
 done

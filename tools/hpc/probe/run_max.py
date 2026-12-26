@@ -12,6 +12,7 @@ def post(path, body, timeout=600):
 
 def serve(workload, attempt, p):
     extra = [[], ["--max-length", "4096"], ["--max-length", "4096", "--device-memory-utilization", "0.8"]][attempt]
+    if c.MAX_LEN and workload in ("text", "vlm"): extra = ["--max-length", str(c.MAX_LEN)]
     with p.phase("load"):
         srv = subprocess.Popen(["max", "serve", "--model", c.model(workload), *extra])
         while True:

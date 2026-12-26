@@ -3,7 +3,13 @@ import common as c
 def pipe(workload, attempt):
     from lmdeploy import pipeline, PytorchEngineConfig, TurbomindEngineConfig
     kw = [{}, {"backend_config": TurbomindEngineConfig(max_context_token_num=4096)}, {"backend_config": PytorchEngineConfig(session_len=4096)}][attempt]
-    return pipeline(c.model(workload), **kw), {k: str(v)[:80] for k, v in kw.items()}
+    used = {k: str(v)[:80] for k, v in kw.items()}
+    if c.MAX_LEN:
+        # keep the backend LMDeploy picks by itself: TurboMind for Qwen3, PyTorch for Qwen3-VL
+        config = TurbomindEngineConfig if workload == "text" else PytorchEngineConfig
+        kw = {"backend_config": config(session_len=c.MAX_LEN)}
+        used = {"backend_config": config.__name__, "session_len": c.MAX_LEN}
+    return pipeline(c.model(workload), **kw), used
 
 def gen(n):
     from lmdeploy import GenerationConfig

@@ -3,6 +3,7 @@ import json, common as c
 def llm(workload, attempt, extra=()):
     from tensorrt_llm import LLM
     kw = [{}, {"max_seq_len": 4096}, {"max_seq_len": 4096, "max_batch_size": 64}][attempt]
+    if c.MAX_LEN: kw = {**kw, "max_seq_len": c.MAX_LEN}
     return LLM(model=c.model(workload), **kw), kw
 
 def params(n):

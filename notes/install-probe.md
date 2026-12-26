@@ -1,6 +1,6 @@
 # Install probe on one L40S (2026-12-25)
 
-All 19 pairs of software and workload in [workloads.md](workloads.md) ran their model on one NVIDIA L40S (46068 MiB, driver 595.58.03). 14 ran with the program's default settings and 5 needed a changed setting. One of the 5, SGLang speech recognition, ran only with one request at a time, so it has no working batch path yet.
+All 19 pairs of software and workload in [workloads.md](workloads.md) ran their model on one NVIDIA L40S (46068 MiB, driver 595.58.03). 14 ran with the program's default settings and 5 needed a changed setting. A follow-up run the same evening fixed batching in SGLang speech recognition and checked a common length limit of 4096 tokens.
 
 This probe answers only whether each pair runs. Its inputs are tiny and nothing was warmed up or repeated, so it gives no throughput numbers for the study.
 
@@ -31,7 +31,7 @@ This probe answers only whether each pair runs. Its inputs are tiny and nothing 
 | Software | Text | Speech | Image generation | Image understanding |
 | --- | --- | --- | --- | --- |
 | vLLM | default | default | – | `max_model_len=4096` |
-| SGLang | default | `--disable-radix-cache`, one request at a time | default | default |
+| SGLang | default | `--chunked-prefill-size -1` | default | default |
 | TensorRT-LLM | default | several settings | default | `max_seq_len=4096` |
 | LMDeploy | default | – | – | default |
 | MAX | default | – | default | `--max-length 4096` |
@@ -47,7 +47,11 @@ Sanity checks on the runs that worked: text answered 31 of 32 prompts correctly 
 - **TensorRT-LLM, image understanding.** CUDA ran out of memory while the engine was being created.
 - **MAX, image understanding.** An assertion in `VisionEncoderCache`: the memory budget left for it was zero or less.
 - **TensorRT-LLM, speech.** "Encoder-decoder models require kv_cache_config.cross_kv_cache_fraction to be set". The run that worked uses the settings of TensorRT-LLM's own Whisper test (`attn_backend="TRTLLM"`, overlap scheduler and chunked prefill off, block reuse off, `cross_kv_cache_fraction=0.5`, Python scheduler) with `max_batch_size=32`. They are in [`run_trtllm.py`](../tools/hpc/probe/run_trtllm.py).
-- **SGLang, speech.** With 32 transcription requests in flight the scheduler stops with `AssertionError: Expected 8, got -404`, with and without `--disable-radix-cache`. `--mem-fraction-static 0.7` also failed. It ran with the radix cache disabled and one request at a time. We did not try one request at a time with the cache on, so we don't know whether the flag is needed.
+- **SGLang, speech.** With 32 transcription requests in flight the scheduler stops with `AssertionError: Expected 8, got -404`. The default prefill chunk of 4096 tokens holds two requests of 1504 tokens and then 1088 tokens of a third, which is less than the 1500-token Whisper encoder input; SGLang 1.0.1 counts the encoder input as one block (`prepare_encoder_info_extend` in `schedule_batch.py`) and the count goes negative. `--chunked-prefill-size -1` turns chunking off, and all 32 requests then ran together with a word error rate of 1.66%. `--chunked-prefill-size 65536` does not work: SGLang then finds no memory left for the KV cache and does not start. SGLang disables its radix cache for Whisper by itself, so `--disable-radix-cache`, which we had also tried, changes nothing.
+
+## Common length limit
+
+[`rules/batch-settings.yaml`](../rules/batch-settings.yaml) limits every text and image-understanding request to 4096 tokens, prompt and output together. With that limit set, vLLM, SGLang, TensorRT-LLM, LMDeploy and MAX each ran both workloads: 31 of 32 text prompts and 8 of 8 pictures correct. Each program's log shows the limit. The three image-understanding failures above do not occur at this length.
 
 ## What the environment needs
 
@@ -73,11 +77,11 @@ The diffusers figure is for a batch of 4, so it does not compare with the others
 
 ## To settle before the decision rule is frozen
 
-- **Default settings.** Three programs need a length limit to run image understanding. The rule has to say which length every program gets.
-- **SGLang speech.** Either find settings that batch, or report that it has no batch path and leave it out of Q-002.
+- **Settings a program cannot run without.** SGLang speech needs `--chunked-prefill-size -1` and TensorRT-LLM speech needs the settings above. The rule has to say whether these count as that program's default configuration in H-001.
 - **faster-whisper.** Choose between one file at a time and `BatchedInferencePipeline`. The batched run was not faster on these short utterances (3.29 s against 2.64 s, one run each).
-- **Independence of the image generators.** The first picture from diffusers, TensorRT-LLM and vLLM-Omni looked almost identical. Check how much pipeline code they share before counting them as separate implementations.
+
+The image generators are separate implementations that share some components; see [image-engines.md](image-engines.md).
 
 ## Scripts
 
-[`tools/hpc/probe/`](../tools/hpc/probe/) holds the Slurm jobs, submitted with `WORK` set to a scratch directory, in this order: `fetch.sbatch` (models, audio, Python environments), `pull.sbatch` (`NAMES` lists images), `max-contrib.sbatch`, `prepare.sbatch` (inputs), then `run-all.sbatch`, or `run.sbatch` with `ENGINE` and `LOADS`. Finished runs are skipped when a job is submitted again.
+[`tools/hpc/probe/`](../tools/hpc/probe/) holds the Slurm jobs, submitted with `WORK` set to a scratch directory, in this order: `fetch.sbatch` (models, audio, Python environments), `pull.sbatch` (`NAMES` lists images), `max-contrib.sbatch`, `prepare.sbatch` (inputs), then `run-all.sbatch`, or `run.sbatch` with `ENGINE` and `LOADS`. Finished runs are skipped when a job is submitted again. `followup.sbatch` is the follow-up run: the SGLang speech settings and the common length limit (`MAX_LEN`).
