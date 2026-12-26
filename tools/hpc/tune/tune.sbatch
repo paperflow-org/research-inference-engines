@@ -23,7 +23,10 @@ mkdir -p "$R" "$C" "$T/versions"
 UUID=$(nvidia-smi -i "${CUDA_VISIBLE_DEVICES%%,*}" --query-gpu=uuid --format=csv,noheader)
 export CUDA_VISIBLE_DEVICES=$UUID
 used=$(nvidia-smi -i "$UUID" --query-gpu=memory.used --format=csv,noheader,nounits)
-echo "node $(hostname) job $SLURM_JOB_ID gpu_used_MiB $used"
+export DRIVER=$(nvidia-smi -i "$UUID" --query-gpu=driver_version --format=csv,noheader)
+echo "node $(hostname) job $SLURM_JOB_ID gpu_used_MiB $used driver $DRIVER"
+# most of the images need CUDA 13; a node with an older driver (d4051 has CUDA 12.8) cannot start them
+(( ${DRIVER%%.*} >= 580 )) || { echo "the driver is too old for the programs, leaving the trials to another job"; exit 1; }
 (( used < 1000 )) || { echo "the card is not free, leaving the trials to another job"; exit 1; }
 overlay="/tmp/$USER-max-$SLURM_JOB_ID"
 trap 'chmod -R u+rwX "$overlay" 2>/dev/null; rm -rf "$overlay"' EXIT
