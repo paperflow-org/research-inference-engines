@@ -1,0 +1,97 @@
+name: tuning-space
+schema_version: "1.0"
+version: 1
+params:
+  text:
+    vllm:
+      max_num_seqs: [default, 64, 128, 512]
+      max_num_batched_tokens: [default, 4096, 16384]
+      gpu_memory_utilization: [default, 0.95]
+      attention_backend: [default, FLASHINFER]
+    sglang:
+      max_running_requests: [default, 64, 128, 512]
+      chunked_prefill_size: [default, 8192, 16384]
+      mem_fraction_static: [default, 0.9]
+      attention_backend: [default, triton]
+    trtllm:
+      max_batch_size: [default, 64, 256, 512]
+      max_num_tokens: [default, 4096, 16384]
+      free_gpu_memory_fraction: [default, 0.95]
+      enable_chunked_prefill: [default, true]
+      attn_backend: [default, FLASHINFER]
+    lmdeploy:
+      max_batch_size: [default, 64, 256, 1024]
+      cache_max_entry_count: [default, 0.9]
+      max_prefill_token_num: [default, 4096, 16384]
+    max:
+      max_batch_size: [default, 64, 128, 256]
+      max_batch_input_tokens: [default, 4096, 16384]
+      device_memory_utilization: [default, 0.9]
+  vlm:
+    vllm:
+      max_num_seqs: [default, 16, 64, 128]
+      max_num_batched_tokens: [default, 4096, 16384]
+      gpu_memory_utilization: [default, 0.95]
+      attention_backend: [default, FLASHINFER]
+    sglang:
+      max_running_requests: [default, 16, 64, 128]
+      chunked_prefill_size: [default, 8192, 16384]
+      mem_fraction_static: [default, 0.9]
+      attention_backend: [default, triton]
+    trtllm:
+      max_batch_size: [default, 16, 64, 256]
+      max_num_tokens: [default, 16384]
+      free_gpu_memory_fraction: [default, 0.95]
+      enable_chunked_prefill: [default, true]
+      attn_backend: [default, FLASHINFER]
+    lmdeploy:
+      max_batch_size: [default, 16, 64, 256]
+      cache_max_entry_count: [default, 0.9]
+      max_prefill_token_num: [default, 4096, 16384]
+    max:
+      max_batch_size: [default, 16, 64, 128]
+      max_batch_input_tokens: [default, 16384, 32768]
+      device_memory_utilization: [default, 0.9]
+  asr:
+    vllm:
+      max_num_seqs: [default, 16, 64, 128]
+      max_num_batched_tokens: [default, 4096, 16384]
+      gpu_memory_utilization: [default, 0.95]
+    sglang:
+      max_running_requests: [default, 16, 64, 128]
+      mem_fraction_static: [default, 0.7]
+    trtllm:
+      max_batch_size: [default, 32, 64, 256]
+      free_gpu_memory_fraction: [default, 0.8]
+      cross_kv_cache_fraction: [default, 0.3, 0.7]
+    faster-whisper:
+      mode: [default, batched]
+      batch_size: [default, 16, 32]
+      num_workers: [default, 2, 4]
+  image:
+    diffusers:
+      batch_size: [default, 2, 4, 8]
+      compile_transformer: [default, true]
+    vllm-omni:
+      enforce_eager: [default, true]
+      attention_backend: [default, TORCH_SDPA]
+    sglang:
+      batching_max_size: [default, 2, 4, 8]
+      enable_torch_compile: [default, true]
+    trtllm:
+      batch_size: [default, 2, 4, 8]
+      torch_compile: [default, false]
+      cuda_graph: [default, true]
+      attention_backend: [default, FLASHINFER]
+    max:
+      max_batch_size: [default, 1, 4]
+      device_memory_utilization: [default, 0.9]
+definitions:
+  reading: A trial draws one value for every setting of its program and workload, each independently and uniformly from the list. The word default leaves the setting unset, so the program's default configuration (batch-settings) applies.
+  names: Names are those of the installed version. vllm, sglang and lmdeploy settings are engine arguments; trtllm free_gpu_memory_fraction and cross_kv_cache_fraction belong to KvCacheConfig; max settings are max serve options.
+  items_per_call: batch_size is how many inputs go into one call (diffusers, TensorRT-LLM image generation) or into BatchedInferencePipeline (faster-whisper, used only when mode is batched). num_workers is faster-whisper's worker count, fed by the same number of client threads.
+  sglang_images: batching_max_size above 1 needs SGLang's server, so such a trial serves the model and sends every prompt at once; the default runs DiffGenerator with one prompt per call.
+changes:
+  - version: 1
+    date: 2026-12-25
+    what: Created for H-001 before any study data is collected. Names and defaults were read from the installed versions (tools/hpc/probe/dump.sbatch).
