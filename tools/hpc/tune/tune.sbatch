@@ -102,14 +102,16 @@ for row in "${rows[@]}"; do
   # anything the program left on the card belongs to this job
   for p in $(nvidia-smi -i "$UUID" --query-compute-apps=pid --format=csv,noheader); do kill -9 "$p" 2>/dev/null; done
   sleep 5
-  if [ ! -s "$res" ] && (( rc == 124 || rc == 137 )) && (( limit < LIMIT )); then
+  # a program that kills itself exits with 137 too, so only one that used up its time has timed out
+  timedout=$(( (rc == 124 || rc == 137) && took >= limit ))
+  if [ ! -s "$res" ] && (( timedout && limit < LIMIT )); then
     echo "== $id cut by the end of the job after ${took}s, not counted"; rm -rf "$C/$id"; break
   fi
   if grep -q '^FATAL:' "$log"; then
     echo "== $id container did not start, not counted: $(grep -m1 '^FATAL:' "$log" | cut -c1-200)"; rm -rf "$res" "$C/$id"; continue
   fi
   if [ ! -s "$res" ]; then
-    why="no result, exit $rc"; (( rc == 124 || rc == 137 )) && why="time limit of ${LIMIT}s"
+    why="no result, exit $rc"; (( timedout )) && why="time limit of ${LIMIT}s"
     echo "{\"ok\": false, \"error\": \"$why\"}" > "$res"
   fi
   peak=$(sort -n "$mem" | tail -1)
