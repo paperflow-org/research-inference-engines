@@ -257,7 +257,8 @@ def lmdeploy(workload, p):
         return (lambda rows: [r["prompt"] for r in rows],
                 lambda req: [o.text for o in m(req, gen_config=gen, do_preprocess=False)], applied)
     from PIL import Image
-    return (lambda rows: [(r["question"], Image.open(r["image"]).convert("RGB")) for r in rows],
+    # LMDeploy keeps the order of the pair, and every other program gets the image before the question
+    return (lambda rows: [(Image.open(r["image"]).convert("RGB"), r["question"]) for r in rows],
             lambda req: [o.text for o in m(req, gen_config=gen)], applied)
 
 

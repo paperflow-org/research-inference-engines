@@ -4,7 +4,7 @@ Tuning trials of H-001, collected as `rules/measurement.yaml` (definition `tunin
 
 1. `tools/hpc/tune/prepare.sbatch` builds the tuning inputs and their warm-up items once, so every program reads the same files.
 2. `tools/hpc/tune/plan.py` writes `plan.tsv`: 20 trials for each of the 19 pairs of software and workload, 380 in all, with the draws fixed by the seed.
-3. `tools/hpc/tune/tune.sbatch` runs the trials on one L40S each, one process per trial (`tools/hpc/trial/trial.py`): load, warm up, then the timed run. A trial cut off by the end of its job is run again and is not counted. A trial whose container did not start is treated the same way.
+3. `tools/hpc/tune/tune.sbatch` runs the trials on one L40S each, one process per trial (`tools/hpc/trial/trial.py`): load, warm up, then the timed run. A trial cut off by the end of its job is run again and is not counted. A trial whose container did not start is treated the same way. For image understanding, every program gets the image before the question.
 4. `tools/hpc/tune/score.py`, at the end of each job, adds work, throughput and quality, and writes `trials.jsonl` without the model outputs.
 5. `tools/hpc/tune/collect.py` turns that file into `raw/trials.jsonl` and `derived/trials.csv`.
 
