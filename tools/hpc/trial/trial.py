@@ -43,6 +43,14 @@ def every(fn, rows, workers=None):
         return list(ex.map(fn, rows))
 
 
+def free_port():
+    """Another job on the same node shares the network, so a fixed port could reach its server."""
+    import socket
+    with socket.socket() as s:
+        s.bind(("0.0.0.0", 0))
+        return str(s.getsockname()[1])
+
+
 def serve(cmd, health):
     import urllib.request
     srv = subprocess.Popen(cmd)
@@ -103,10 +111,11 @@ def sglang(workload, p):
     if workload == "asr":
         # transcription is only exposed through the server; chunked prefill off is required (batch-settings)
         kw = {"chunked_prefill_size": -1, **pick("max_running_requests", "mem_fraction_static")}
-        base = "http://127.0.0.1:30017"
+        port = free_port()
+        base = "http://127.0.0.1:" + port
         with p.phase("load"):
             serve(["python3", "-m", "sglang.launch_server", "--model-path", c.model("asr"), "--host", "127.0.0.1",
-                   "--port", "30017", *flags(kw)], base + "/health")
+                   "--port", port, *flags(kw)], base + "/health")
 
         def one(r):
             import requests
@@ -153,9 +162,10 @@ def sglang_image(p):
             return [Image.fromarray(f) for f in frames]
         return same, run, kw, post
     kw = {"batching_max_size": batch}
-    base = "http://127.0.0.1:30018"
+    port = free_port()
+    base = "http://127.0.0.1:" + port
     with p.phase("load"):
-        serve(["sglang", "serve", "--model-path", c.model("image"), "--host", "127.0.0.1", "--port", "30018",
+        serve(["sglang", "serve", "--model-path", c.model("image"), "--host", "127.0.0.1", "--port", port,
                *flags(kw), *(["--enable-torch-compile"] if compile_ else [])], base + "/health")
 
     def one(item):
@@ -271,7 +281,9 @@ def max_(workload, p):
         kw.setdefault("device_memory_utilization", 0.7)
     extra = flags(kw) + (["--max-length", str(MAX_LEN)] if workload != "image" else [])
     with p.phase("load"):
-        serve(["max", "serve", "--model", c.model(workload), *extra], mx.BASE + "/health")
+        port = free_port()
+        mx.BASE = "http://127.0.0.1:" + port
+        serve(["max", "serve", "--model", c.model(workload), "--port", port, *extra], mx.BASE + "/health")
     applied = {"server_flags": extra}
     if workload == "image":
         def one(item):
