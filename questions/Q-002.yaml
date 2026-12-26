@@ -1,0 +1,10 @@
+id: Q-002
+schema_version: "1.0"
+drafted_by: kun-yu
+drafted_at: 2026-12-25
+title: Speech recognition
+question: Does equal tuning close the batch throughput gap on speech recognition?
+hypothesis: H-001
+approach: whisper-large-v3-turbo (FP16) on vLLM, SGLang, TensorRT-LLM and faster-whisper. A fixed set of recordings transcribed as one job, at default settings and after tuning, with repeated runs. Word error rate is compared before speed is compared.
+status: active
+data_needs: []

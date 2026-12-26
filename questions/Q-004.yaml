@@ -1,0 +1,10 @@
+id: Q-004
+schema_version: "1.0"
+drafted_by: kun-yu
+drafted_at: 2026-12-25
+title: Image understanding
+question: Does equal tuning close the batch throughput gap on image understanding?
+hypothesis: H-001
+approach: Qwen3-VL-8B-Instruct (BF16) on vLLM, SGLang, TensorRT-LLM, LMDeploy and MAX. A fixed set of image and prompt pairs processed as one job, at default settings and after tuning, with repeated runs. Answer accuracy is compared before speed is compared.
+status: active
+data_needs: []

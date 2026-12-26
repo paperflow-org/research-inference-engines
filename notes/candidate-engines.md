@@ -4,6 +4,8 @@ What could join the study under its one limit, a single NVIDIA L40S (Ada Lovelac
 
 ## Selected
 
+Which program runs which workload is in [workloads.md](workloads.md), including faster-whisper, vLLM-Omni and diffusers. The table below covers the LLM engines.
+
 | Engine | Latest release | License | Role |
 | --- | --- | --- | --- |
 | [vLLM](https://github.com/vllm-project/vllm) | v0.36.0 | Apache-2.0 | main comparison |

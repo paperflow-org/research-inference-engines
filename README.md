@@ -2,7 +2,7 @@
 
 A study, built with [Paperflow](https://github.com/paperflow-org/paperflow), of whether the inference software noticeably changes how efficiently the same model runs.
 
-**Status: one draft hypothesis.** [H-001](hypotheses/H-001.yaml) (equal tuning closes the gap between engines in offline batch inference) has no frozen decision rule and no data.
+**Status: one draft hypothesis.** [H-001](hypotheses/H-001.yaml) (equal tuning closes the gap between engines in offline batch inference) is split into four questions, one per workload. No decision rule is frozen and no data is collected.
 
 ## Question
 
@@ -12,9 +12,8 @@ When the model and the card stay the same and only the software changes, does ex
 
 - **Hardware:** one NVIDIA L40S (48 GB; `nvidia-smi` reports 46068 MiB). Every model in the study has to fit on that single card, including what the software needs to run it. No multi-GPU setups.
 - **Workload:** offline batch inference: a fixed set of prompts processed as one job. Online serving under concurrent load is out of scope.
-- **Software:** vLLM, SGLang, TensorRT-LLM, LMDeploy and MAX, with llama.cpp as a separate group. Other engines that could join are in [notes/candidate-engines.md](notes/candidate-engines.md).
+- **Workloads, models and software:** text processing, speech recognition, image generation and image understanding; see [notes/workloads.md](notes/workloads.md). llama.cpp is a separate group.
 - **Noticeable difference:** more than 20% in throughput. It goes into a decision rule before data is collected.
-- **Models and workloads:** not yet selected.
 
 ## Checks
 
