@@ -1,6 +1,7 @@
 #!/bin/bash
 # CPU job: LibriSpeech dev-clean, the CLIP model and the tuning inputs. Run from tools/hpc/tune.
-# PARTS limits the inputs that are rebuilt, for example PARTS=asr.
+# PARTS limits the inputs that are rebuilt, for example PARTS=asr. MEASURED=1 builds the measured inputs of the
+# timed rounds instead, from LibriSpeech test-clean (fetched by probe/fetch.sbatch).
 #SBATCH -p sharing
 #SBATCH -c 8
 #SBATCH --mem=32G
@@ -25,5 +26,5 @@ fi
 hf download openai/clip-vit-large-patch14 --revision 32bd64288804d66eefd0ccbe215aa642df71cc41 \
   --include '*.json' --include '*.txt' --include model.safetensors --local-dir "$WORK/models/clip-vit-large-patch14" >/dev/null
 cd "$HERE"
-python prepare.py "$WORK" ${PARTS:-}
+python prepare.py "$WORK" ${MEASURED:+--measured} ${PARTS:-}
 pip freeze > "$WORK/venvs/prep.freeze.txt"
