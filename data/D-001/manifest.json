@@ -1,5 +1,16 @@
 {
   "schema_version": "1.0",
-  "files": [],
-  "dir_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  "files": [
+    {
+      "path": "derived/trials.csv",
+      "sha256": "39496dad47080f562bfdf1f7c965be2a1afb7524a1c4416ad517463304830618",
+      "bytes": 101367
+    },
+    {
+      "path": "raw/trials.jsonl",
+      "sha256": "3a13de9df9b70157fd8f31f876674168956e877df43ccb682a0befc743e1d6ee",
+      "bytes": 294637
+    }
+  ],
+  "dir_sha256": "e4cd08a98462ecfb60aa0b53d8d55626e6f3aab9878014a7db2889564748652a"
 }
