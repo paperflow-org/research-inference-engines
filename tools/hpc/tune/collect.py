@@ -25,16 +25,27 @@ def version(engine, listed):
     return found.group(1) if found else IMAGES[engine].rsplit(":", 1)[1]
 
 
-rows = sorted((json.loads(line) for line in Path(sys.argv[1]).read_text().splitlines() if line),
-              key=lambda r: r["trial_id"])
-(data / "raw").mkdir(exist_ok=True)
-(data / "derived").mkdir(exist_ok=True)
-(data / "raw/trials.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
-with open(data / "derived/trials.csv", "w", newline="") as f:
-    out = csv.DictWriter(f, COLUMNS, extrasaction="ignore", lineterminator="\n")
-    out.writeheader()
-    for r in rows:
-        out.writerow({**r, "program": r["engine"], "model": REVISIONS[MODEL[r["workload"]]], "precision": PRECISION[r["workload"]], "version": version(r["engine"], r["versions"]), "trial": r["trial_number"],
-                      "settings": json.dumps(r["settings"], separators=(",", ":")), "failed": "false" if r["ok"] else "true"})
-print(len(rows), "trials,", sum(not r["ok"] for r in rows), "failed,",
-      sum(r["ok"] and "throughput" not in r for r in rows), "not scored")
+
+def table_row(r):
+    return {**r, "program": r["engine"], "model": REVISIONS[MODEL[r["workload"]]], "precision": PRECISION[r["workload"]],
+            "version": version(r["engine"], r["versions"]), "trial": r["trial_number"],
+            "settings": json.dumps(r["settings"], separators=(",", ":")), "failed": "false" if r["ok"] else "true"}
+
+
+def write(summary, folder, stem, columns):
+    """raw/<stem>.jsonl (as fetched, sorted) and derived/<stem>.csv."""
+    rows = sorted((json.loads(line) for line in Path(summary).read_text().splitlines() if line),
+                  key=lambda r: r["trial_id"])
+    (folder / "raw").mkdir(exist_ok=True)
+    (folder / "derived").mkdir(exist_ok=True)
+    (folder / f"raw/{stem}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    with open(folder / f"derived/{stem}.csv", "w", newline="") as f:
+        out = csv.DictWriter(f, columns, extrasaction="ignore", lineterminator="\n")
+        out.writeheader()
+        out.writerows(table_row(r) for r in rows)
+    print(len(rows), "rows,", sum(not r["ok"] for r in rows), "failed,",
+          sum(r["ok"] and "throughput" not in r for r in rows), "not scored")
+
+
+if __name__ == "__main__":
+    write(sys.argv[1], data, "trials", COLUMNS)

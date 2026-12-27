@@ -1,14 +1,15 @@
 """Turn trial outputs into throughput and quality (rules/measurement.yaml: throughput, quality).
 
-Usage: python3 score.py WORK. Writes <trial>.score.json beside every successful result that has none.
+Usage: python3 score.py WORK [INPUT_SET RESULTS], by default the tuning inputs and tune/results. Writes
+<trial>.score.json beside every successful result that has none, and trials.jsonl beside the results folder.
 Runs in the diffusers environment, which has torch, transformers and pillow.
 """
 import hashlib, json, os, re, sys
 from pathlib import Path
 
 work = Path(sys.argv[1])
-inputs = work / "inputs" / "tuning"
-results = work / "tune" / "results"
+inputs = work / "inputs" / (sys.argv[2] if len(sys.argv) > 2 else "tuning")
+results = Path(sys.argv[3]) if len(sys.argv) > 3 else work / "tune" / "results"
 
 
 def number(text):
