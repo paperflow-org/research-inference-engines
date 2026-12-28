@@ -1,0 +1,165 @@
+{
+  "id": "P-003",
+  "schema_version": "1.0",
+  "kind": "table",
+  "title": "Throughput of each program, by workload",
+  "question": "How fast was each program at default and tuned settings, and how does it compare with the fastest one in the same workload?",
+  "answers": [
+    "Q-001",
+    "Q-002",
+    "Q-003",
+    "Q-004"
+  ],
+  "tests": [],
+  "inputs": [
+    {
+      "ref": "D-002",
+      "sha256": "ae7fcb1a86fcc7ed7e7a42bfd6a9df994939c16a166c15de7f089105b7b4f67a"
+    }
+  ],
+  "rules": [
+    {
+      "name": "measurement",
+      "version": 5,
+      "sha256": "f0d78b26c513ee2a8d5152bb8cadaf4f1f18f61d9c7e0725cf8e4bbd5916c4f0"
+    }
+  ],
+  "code": {
+    "path": "tools/analysis/gaps.py",
+    "commit": "c60d502"
+  },
+  "params": {},
+  "outputs": [
+    {
+      "role": "data",
+      "path": "data.csv",
+      "sha256": "70db223a5b5be1a083796735f1c1ec4a0a23626e7b806f36912d9173ee596bb1"
+    }
+  ],
+  "key": [
+    "workload",
+    "program"
+  ],
+  "columns": [
+    {
+      "name": "task",
+      "type": "string",
+      "role": "label",
+      "label": "Task"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "role": "label",
+      "label": "Program"
+    },
+    {
+      "name": "share_default",
+      "type": "float",
+      "role": "measure",
+      "label": "Default: share of fastest",
+      "format": "0%"
+    },
+    {
+      "name": "share_tuned",
+      "type": "float",
+      "role": "measure",
+      "label": "Tuned: share of fastest",
+      "format": "0%"
+    },
+    {
+      "name": "throughput_default",
+      "type": "float",
+      "role": "measure",
+      "label": "Default: throughput",
+      "format": "#,##0.00"
+    },
+    {
+      "name": "throughput_tuned",
+      "type": "float",
+      "role": "measure",
+      "label": "Tuned: throughput",
+      "format": "#,##0.00"
+    },
+    {
+      "name": "unit",
+      "type": "string",
+      "role": "label",
+      "label": "Unit"
+    },
+    {
+      "name": "rounds_default",
+      "type": "int",
+      "role": "measure",
+      "label": "Default: rounds"
+    },
+    {
+      "name": "rounds_tuned",
+      "type": "int",
+      "role": "measure",
+      "label": "Tuned: rounds"
+    },
+    {
+      "name": "failed_runs",
+      "type": "int",
+      "role": "measure",
+      "label": "Failed runs"
+    },
+    {
+      "name": "workload",
+      "type": "string",
+      "role": "key",
+      "label": "Workload"
+    },
+    {
+      "name": "program",
+      "type": "string",
+      "role": "key",
+      "label": "Program id"
+    }
+  ],
+  "charts": [
+    {
+      "id": "share-of-fastest",
+      "type": "bar",
+      "intent": "comparison",
+      "title": "Tuned throughput as a share of the fastest program",
+      "alt": "Within each task the programs differ widely in speech and image understanding, and less in text and image generation.",
+      "x": {
+        "column": "task",
+        "label": "Task"
+      },
+      "y": [
+        {
+          "column": "share_tuned",
+          "label": "Share of fastest"
+        }
+      ],
+      "series": "name",
+      "axes": {
+        "y": {
+          "label": "Share of fastest",
+          "zero": true
+        }
+      }
+    }
+  ],
+  "limits": [
+    {
+      "text": "Descriptive only: the frozen rule does not test these values and no interval is given. Speech SGLang rests on 4 default and 2 tuned runs, image understanding MAX on 3 and 3, the rest on 5.",
+      "severity": "warn"
+    },
+    {
+      "text": "Tuned settings were chosen on a smaller tuning set and did not always transfer to the measured set.",
+      "severity": "info"
+    },
+    {
+      "text": "Image generation timing varied by up to about a third between rounds, so the order of programs that are close is not settled.",
+      "severity": "warn"
+    }
+  ],
+  "status": "ok",
+  "built_by": "kun-yu",
+  "built_at": "2026-12-27",
+  "purpose": "context"
+}

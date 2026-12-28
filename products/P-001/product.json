@@ -42,14 +42,14 @@
   ],
   "code": {
     "path": "tools/analysis/gaps.py",
-    "commit": "d959f9c"
+    "commit": "c60d502"
   },
   "params": {},
   "outputs": [
     {
       "role": "data",
       "path": "data.csv",
-      "sha256": "5827c2caa527f6e58347e478dccc66dd8fe42d9dd730a0840024ab030574fe13"
+      "sha256": "90ad3ea205bf73ac6b69de046f713f4461834facbb7c2b2f10cb6c6a7ef807c5"
     }
   ],
   "key": [
@@ -61,6 +61,12 @@
       "type": "string",
       "role": "key",
       "label": "Workload"
+    },
+    {
+      "name": "task",
+      "type": "string",
+      "role": "label",
+      "label": "Task"
     },
     {
       "name": "engines_default",
@@ -90,22 +96,22 @@
       "name": "gap_default",
       "type": "float",
       "role": "measure",
-      "label": "Default: gap (1 = 100%)",
-      "format": "0.00"
+      "label": "Default: gap",
+      "format": "0%"
     },
     {
       "name": "gap_default_low",
       "type": "float",
       "role": "measure",
       "label": "Default: gap, 95% low",
-      "format": "0.00"
+      "format": "0%"
     },
     {
       "name": "gap_default_high",
       "type": "float",
       "role": "measure",
       "label": "Default: gap, 95% high",
-      "format": "0.00"
+      "format": "0%"
     },
     {
       "name": "engines_tuned",
@@ -135,28 +141,76 @@
       "name": "gap_tuned",
       "type": "float",
       "role": "measure",
-      "label": "Tuned: gap (1 = 100%)",
-      "format": "0.00"
+      "label": "Tuned: gap",
+      "format": "0%"
     },
     {
       "name": "gap_tuned_low",
       "type": "float",
       "role": "measure",
       "label": "Tuned: gap, 95% low",
-      "format": "0.00"
+      "format": "0%"
     },
     {
       "name": "gap_tuned_high",
       "type": "float",
       "role": "measure",
       "label": "Tuned: gap, 95% high",
-      "format": "0.00"
+      "format": "0%"
     },
     {
       "name": "outcome",
       "type": "string",
       "role": "label",
       "label": "Outcome"
+    },
+    {
+      "name": "left_out",
+      "type": "string",
+      "role": "label",
+      "label": "Program left out in the check"
+    },
+    {
+      "name": "rest_default",
+      "type": "float",
+      "role": "measure",
+      "label": "Default: gap without it",
+      "format": "0%"
+    },
+    {
+      "name": "rest_default_low",
+      "type": "float",
+      "role": "measure",
+      "label": "Default: without it, 95% low",
+      "format": "0%"
+    },
+    {
+      "name": "rest_default_high",
+      "type": "float",
+      "role": "measure",
+      "label": "Default: without it, 95% high",
+      "format": "0%"
+    },
+    {
+      "name": "rest_tuned",
+      "type": "float",
+      "role": "measure",
+      "label": "Tuned: gap without it",
+      "format": "0%"
+    },
+    {
+      "name": "rest_tuned_low",
+      "type": "float",
+      "role": "measure",
+      "label": "Tuned: without it, 95% low",
+      "format": "0%"
+    },
+    {
+      "name": "rest_tuned_high",
+      "type": "float",
+      "role": "measure",
+      "label": "Tuned: without it, 95% high",
+      "format": "0%"
     }
   ],
   "limits": [
@@ -191,36 +245,37 @@
   "charts": [
     {
       "id": "gap-by-workload",
-      "type": "bar",
-      "intent": "comparison",
+      "type": "dumbbell",
+      "intent": "paired",
       "title": "Gap between the fastest and slowest program, by workload",
-      "alt": "At default and after tuning the gap is above the 20% threshold in all four workloads; speech and image understanding are far above it.",
+      "alt": "Measured gaps at default and after tuning. All are above the 20% threshold; speech and image understanding are far above it. Intervals are given in the text.",
       "x": {
-        "column": "workload",
-        "label": "Workload"
+        "column": "task",
+        "label": "Task"
       },
       "y": [
         {
           "column": "gap_default",
-          "label": "Default",
-          "low": "gap_default_low",
-          "high": "gap_default_high"
+          "label": "Default"
         },
         {
           "column": "gap_tuned",
-          "label": "Tuned",
-          "low": "gap_tuned_low",
-          "high": "gap_tuned_high"
+          "label": "Tuned"
         }
       ],
-      "interval": "95% t interval over rounds",
       "references": [
         {
           "axis": "y",
           "value": 0.2,
           "label": "Rule threshold"
         }
-      ]
+      ],
+      "axes": {
+        "y": {
+          "label": "Fastest over slowest, minus one",
+          "scale": "log"
+        }
+      }
     }
   ]
 }

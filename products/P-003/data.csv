@@ -1,0 +1,20 @@
+task,name,share_default,share_tuned,throughput_default,throughput_tuned,unit,rounds_default,rounds_tuned,failed_runs,workload,program
+Text,LMDeploy,0.8556,0.9307,3475.427,4505.881,output tokens per second,5,5,0,text,lmdeploy
+Text,MAX,0.9803,0.8249,3982.055,3993.74,output tokens per second,5,5,0,text,max
+Text,SGLang,1.0,0.8385,4062.0,4059.464,output tokens per second,5,5,0,text,sglang
+Text,TensorRT-LLM,0.8099,0.6586,3289.633,3188.538,output tokens per second,5,5,0,text,trtllm
+Text,vLLM,0.962,1.0,3907.69,4841.57,output tokens per second,5,5,0,text,vllm
+Speech,faster-whisper,0.2966,0.2998,116.302,125.31,audio seconds per second,5,5,0,asr,faster-whisper
+Speech,SGLang,0.1517,0.1257,59.504,52.542,audio seconds per second,4,2,4,asr,sglang
+Speech,TensorRT-LLM,0.9606,0.9194,376.685,384.273,audio seconds per second,5,5,0,asr,trtllm
+Speech,vLLM,1.0,1.0,392.122,417.946,audio seconds per second,5,5,0,asr,vllm
+Image generation,diffusers,0.7074,0.9074,0.725,0.929,images per second,5,5,0,image,diffusers
+Image generation,MAX,0.7246,0.7372,0.743,0.755,images per second,5,5,0,image,max
+Image generation,SGLang,1.0,0.9144,1.025,0.936,images per second,5,5,0,image,sglang
+Image generation,TensorRT-LLM,0.9949,1.0,1.02,1.024,images per second,5,5,0,image,trtllm
+Image generation,vLLM-Omni,0.8197,0.8591,0.84,0.88,images per second,5,5,0,image,vllm-omni
+Image understanding,LMDeploy,0.8901,0.7438,1830.984,1628.857,output tokens per second,5,5,0,vlm,lmdeploy
+Image understanding,MAX,0.3217,0.3045,661.79,666.696,output tokens per second,3,3,4,vlm,max
+Image understanding,SGLang,0.9596,0.9718,1973.993,2128.132,output tokens per second,5,5,0,vlm,sglang
+Image understanding,TensorRT-LLM,0.8152,0.7843,1676.894,1717.441,output tokens per second,5,5,0,vlm,trtllm
+Image understanding,vLLM,1.0,1.0,2057.158,2189.796,output tokens per second,5,5,0,vlm,vllm

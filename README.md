@@ -2,7 +2,7 @@
 
 A study, built with [Paperflow](https://github.com/paperflow-org/paperflow), of whether the inference software noticeably changes how efficiently the same model runs.
 
-**Status: one draft hypothesis.** [H-001](hypotheses/H-001.yaml) (equal tuning closes the gap between engines in offline batch inference) is split into four questions, one per workload. An [install probe](notes/install-probe.md) ran all 19 pairs of software and workload on one L40S. The decision rule of H-001 was frozen on 2026-12-25, with its settings and search spaces in [`rules/`](rules/). The tuning trials are recorded ([D-001](data/D-001/)); the timed rounds ([D-002](data/D-002/)) are set up but have not run yet.
+**Status: H-001 is refuted (2026-12-27).** Equal tuning did not bring the gap between the fastest and the slowest software down to 20% in any of the four workloads. The [report](presentation/text.md) gives the numbers, the runs that failed and what the result does not show; `paperflow viewer` shows it with its charts. The data are the tuning trials ([D-001](data/D-001/)) and five timed rounds ([D-002](data/D-002/)); the decision rule and its settings are in [`rules/`](rules/). [H-002](hypotheses/H-002.yaml) has no verdict.
 
 ## Question
 
