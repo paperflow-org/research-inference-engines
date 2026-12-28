@@ -12,11 +12,13 @@ A Paperflow study (`STUDY.yaml`, name `inference-engines`) of whether the infere
 - Keep compute utilization and memory occupancy apart.
 - Write everything in English. Commit subjects use conventional prefixes (`feat:`, `docs:`, `chore:`).
 - Do not commit model weights, corpora, `.paperflow/`, secrets or account details.
-- GPU runs go to the Explorer cluster (Slurm). Do not start them unless asked. The Slurm job scripts are in `tools/hpc/` (`probe`, `trial`, `tune`, `round`); the tuning entry points are `tools/hpc/tune/prepare.sbatch` and `tools/hpc/tune/tune.sbatch`, and the timed-round entry point is `tools/hpc/round/round.sbatch`.
+- GPU runs go to the Explorer cluster (Slurm). Do not start them unless asked. The Slurm job scripts are in `tools/hpc/` (`probe`, `trial`, `tune`, `round`, `diag`); the tuning entry points are `tools/hpc/tune/prepare.sbatch` and `tools/hpc/tune/tune.sbatch`, and the timed-round entry point is `tools/hpc/round/round.sbatch`.
+- The scripts in `tools/analysis/` build the tables and charts in `products/`; do not edit those by hand. `gaps.py` writes P-001 to P-004, `checks.py` P-005 to P-008, `times.py` P-009, and `figures.py` draws the charts. Each file's docstring gives its command. After a rebuild, run `paperflow seal <id>` to update the product's hashes.
 - `.gitea/workflows/sync-main.yml` fast-forwards GitHub's `main` to the NAS `main`. Push to `origin`; never force-push.
 
 ## Checks
 
 ```sh
 paperflow validate
+paperflow verify     # recorded hashes of data, sources and product outputs
 ```
