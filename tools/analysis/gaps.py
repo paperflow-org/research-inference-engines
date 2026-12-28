@@ -1,4 +1,5 @@
-"""Build P-001 (throughput gap per workload) and P-002 (count of outcomes) as rules/measurement.yaml says.
+"""Build P-001 (throughput gap per workload) and P-002 (count of outcomes) as rules/measurement.yaml says, and
+P-003 (each program's throughput, for context; not part of the rule).
 
 Usage: python3 tools/analysis/gaps.py   (from anywhere; reads data/D-002 and writes products/P-00*/data.csv)
 
@@ -67,6 +68,7 @@ def outcome(default, tuned):
     return "undecided"
 
 
+TASKS = {"text": "Text", "asr": "Speech", "image": "Image generation", "vlm": "Image understanding"}
 FIELDS = ["engines", "fastest", "slowest", "rounds", "gap", "low", "high"]
 NAMES = {"engines": "engines_{}", "fastest": "fastest_{}", "slowest": "slowest_{}", "rounds": "rounds_{}",
          "gap": "gap_{}", "low": "gap_{}_low", "high": "gap_{}_high"}
@@ -84,7 +86,7 @@ def write(product, table):
 table = []
 for workload in ("text", "asr", "image", "vlm"):
     default, tuned = gap(workload, "default"), gap(workload, "tuned")
-    row = {"workload": workload}
+    row = {"workload": workload, "task": TASKS[workload]}
     for config, g in (("default", default), ("tuned", tuned)):
         for k in FIELDS:
             value = g[k] if g else ""
@@ -95,10 +97,34 @@ for workload in ("text", "asr", "image", "vlm"):
     strict = [gap(workload, c, quantile=T_FOR.get) for c in ("default", "tuned")]
     print("  t for the rounds used:", outcome(*strict), " ".join(f"[{g['low']:.0%}, {g['high']:.0%}]" for g in strict))
     failed = sorted({r["engine"] for r in rows if r["workload"] == workload and not r["ok"]})
+    rest = [gap(workload, c, without=failed) if failed else None for c in ("default", "tuned")]
+    row["left_out"] = ", ".join(failed)
+    for config, g in zip(("default", "tuned"), rest):
+        for k, name in (("gap", "rest_{}"), ("low", "rest_{}_low"), ("high", "rest_{}_high")):
+            row[name.format(config)] = round(g[k], 4) if g else ""
     if failed:
-        rest = [gap(workload, c, without=failed) for c in ("default", "tuned")]
         print(f"  without {', '.join(failed)}:", outcome(*rest),
               " ".join(f"{g['gap']:.0%} [{g['low']:.0%}, {g['high']:.0%}] {g['fastest']}/{g['slowest']}" for g in rest))
 write("P-001", table)
 count = {o: sum(r["outcome"] == o for r in table) for o in ("holds", "fails", "undecided")}
 write("P-002", [{"scope": "all", "holding": count["holds"], "failing": count["fails"], "undecided": count["undecided"]}])
+
+PROGRAMS = {"vllm": "vLLM", "sglang": "SGLang", "trtllm": "TensorRT-LLM", "lmdeploy": "LMDeploy", "max": "MAX",
+            "vllm-omni": "vLLM-Omni", "diffusers": "diffusers", "faster-whisper": "faster-whisper"}
+per = []
+for workload in TASKS:
+    mine = [r for r in rows if r["workload"] == workload]
+    speed = {}
+    for r in mine:
+        if r["ok"]:
+            speed.setdefault((r["engine"], r["config"]), []).append(r["throughput"])
+    best = {c: max(gmean(v) for (_, config), v in speed.items() if config == c) for c in ("default", "tuned")}
+    for engine in sorted({r["engine"] for r in mine}):
+        row = {"workload": workload, "program": engine, "task": TASKS[workload], "name": PROGRAMS[engine],
+               "unit": next(r["work_unit"] for r in mine if r["ok"]) + " per second"}
+        for c in ("default", "tuned"):
+            v = speed[(engine, c)]
+            row.update({f"rounds_{c}": len(v), f"throughput_{c}": round(gmean(v), 3), f"share_{c}": round(gmean(v) / best[c], 4)})
+        row["failed_runs"] = sum(r["engine"] == engine and not r["ok"] for r in mine)
+        per.append(row)
+write("P-003", per)
