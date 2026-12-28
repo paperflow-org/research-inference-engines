@@ -1,0 +1,226 @@
+{
+  "id": "P-001",
+  "schema_version": "1.0",
+  "kind": "table",
+  "title": "Throughput gap between inference programs, by workload",
+  "question": "For each workload, how far apart are the fastest and slowest programs at default settings and after equal tuning, and does the gap fall to 20% or less?",
+  "answers": [
+    "Q-001",
+    "Q-002",
+    "Q-003",
+    "Q-004"
+  ],
+  "tests": [
+    "H-001"
+  ],
+  "inputs": [
+    {
+      "ref": "D-001",
+      "sha256": "e4cd08a98462ecfb60aa0b53d8d55626e6f3aab9878014a7db2889564748652a"
+    },
+    {
+      "ref": "D-002",
+      "sha256": "ae7fcb1a86fcc7ed7e7a42bfd6a9df994939c16a166c15de7f089105b7b4f67a"
+    }
+  ],
+  "rules": [
+    {
+      "name": "measurement",
+      "version": 5,
+      "sha256": "f0d78b26c513ee2a8d5152bb8cadaf4f1f18f61d9c7e0725cf8e4bbd5916c4f0"
+    },
+    {
+      "name": "batch-settings",
+      "version": 5,
+      "sha256": "fedeaff56ee3b78b1fc03de545181d6c6531d1e1451dd6b85a444ece480dff54"
+    },
+    {
+      "name": "tuning-space",
+      "version": 1,
+      "sha256": "8f1c1eac22d4b243929d861fb3124bf423878a31ce4017f096d3803ea06a3868"
+    }
+  ],
+  "code": {
+    "path": "tools/analysis/gaps.py",
+    "commit": "d959f9c"
+  },
+  "params": {},
+  "outputs": [
+    {
+      "role": "data",
+      "path": "data.csv",
+      "sha256": "5827c2caa527f6e58347e478dccc66dd8fe42d9dd730a0840024ab030574fe13"
+    }
+  ],
+  "key": [
+    "workload"
+  ],
+  "columns": [
+    {
+      "name": "workload",
+      "type": "string",
+      "role": "key",
+      "label": "Workload"
+    },
+    {
+      "name": "engines_default",
+      "type": "int",
+      "role": "measure",
+      "label": "Default: programs"
+    },
+    {
+      "name": "fastest_default",
+      "type": "string",
+      "role": "label",
+      "label": "Default: fastest"
+    },
+    {
+      "name": "slowest_default",
+      "type": "string",
+      "role": "label",
+      "label": "Default: slowest"
+    },
+    {
+      "name": "rounds_default",
+      "type": "int",
+      "role": "measure",
+      "label": "Default: rounds compared"
+    },
+    {
+      "name": "gap_default",
+      "type": "float",
+      "role": "measure",
+      "label": "Default: gap (1 = 100%)",
+      "format": "0.00"
+    },
+    {
+      "name": "gap_default_low",
+      "type": "float",
+      "role": "measure",
+      "label": "Default: gap, 95% low",
+      "format": "0.00"
+    },
+    {
+      "name": "gap_default_high",
+      "type": "float",
+      "role": "measure",
+      "label": "Default: gap, 95% high",
+      "format": "0.00"
+    },
+    {
+      "name": "engines_tuned",
+      "type": "int",
+      "role": "measure",
+      "label": "Tuned: programs"
+    },
+    {
+      "name": "fastest_tuned",
+      "type": "string",
+      "role": "label",
+      "label": "Tuned: fastest"
+    },
+    {
+      "name": "slowest_tuned",
+      "type": "string",
+      "role": "label",
+      "label": "Tuned: slowest"
+    },
+    {
+      "name": "rounds_tuned",
+      "type": "int",
+      "role": "measure",
+      "label": "Tuned: rounds compared"
+    },
+    {
+      "name": "gap_tuned",
+      "type": "float",
+      "role": "measure",
+      "label": "Tuned: gap (1 = 100%)",
+      "format": "0.00"
+    },
+    {
+      "name": "gap_tuned_low",
+      "type": "float",
+      "role": "measure",
+      "label": "Tuned: gap, 95% low",
+      "format": "0.00"
+    },
+    {
+      "name": "gap_tuned_high",
+      "type": "float",
+      "role": "measure",
+      "label": "Tuned: gap, 95% high",
+      "format": "0.00"
+    },
+    {
+      "name": "outcome",
+      "type": "string",
+      "role": "label",
+      "label": "Outcome"
+    }
+  ],
+  "limits": [
+    {
+      "text": "One L40S, one model per workload, the versions and weights recorded in D-002, five rounds. Text is short GSM8K prompts, so mostly decoding; speech is short LibriSpeech utterances.",
+      "severity": "info"
+    },
+    {
+      "text": "8 of 190 runs failed. SGLang speech failed 4 times: the test script's 2,611 simultaneous connections overflow the node's listen queue. MAX image understanding failed 4 times with HTTP 408; the cause is not known and it did not recur in three diagnosis runs.",
+      "severity": "warn"
+    },
+    {
+      "text": "The rule does not say how a failed run counts. Ratios use the rounds where both the fastest and the slowest program succeeded: 2 for tuned speech, 3 for image understanding, with the rule's t quantile for 5 rounds. With the quantile for the rounds used, or without the program that failed, every outcome stays 'fails'.",
+      "severity": "warn"
+    },
+    {
+      "text": "Without SGLang the speech gap is 237% at default and 234% tuned (vLLM over faster-whisper). Without MAX the image understanding gap is 23% at default and 34% tuned, 95% interval 22% to 48%.",
+      "severity": "info"
+    },
+    {
+      "text": "Image generation is the least stable: throughput varies by up to about a third between rounds, the default interval (17% to 70%) crosses the threshold, and the outcome rests on the tuned lower bound of 22% against a threshold of 20%.",
+      "severity": "warn"
+    },
+    {
+      "text": "Each program is used through its own batch interface: most in process, MAX and SGLang speech through an HTTP server. The gap includes what the interface costs.",
+      "severity": "info"
+    }
+  ],
+  "status": "ok",
+  "built_by": "kun-yu",
+  "built_at": "2026-12-27",
+  "charts": [
+    {
+      "id": "gap-by-workload",
+      "type": "bar",
+      "intent": "comparison",
+      "title": "Gap between the fastest and slowest program, by workload",
+      "alt": "At default and after tuning the gap is above the 20% threshold in all four workloads; speech and image understanding are far above it.",
+      "x": {
+        "column": "workload",
+        "label": "Workload"
+      },
+      "y": [
+        {
+          "column": "gap_default",
+          "label": "Default",
+          "low": "gap_default_low",
+          "high": "gap_default_high"
+        },
+        {
+          "column": "gap_tuned",
+          "label": "Tuned",
+          "low": "gap_tuned_low",
+          "high": "gap_tuned_high"
+        }
+      ],
+      "interval": "95% t interval over rounds",
+      "references": [
+        {
+          "axis": "y",
+          "value": 0.2,
+          "label": "Rule threshold"
+        }
+      ]
+    }
+  ]
+}

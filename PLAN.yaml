@@ -5,4 +5,6 @@ assignments:
   - {hypothesis: H-001, stage: rule, assignee: kun-yu}
   - {hypothesis: H-001, stage: data, assignee: kun-yu}
   - {hypothesis: H-001, stage: products, assignee: kun-yu}
+  - {hypothesis: H-001, stage: verdict, assignee: kun-yu}
+  - {hypothesis: H-001, stage: report, assignee: kun-yu}
   - {hypothesis: H-002, stage: innovation, assignee: kun-yu}

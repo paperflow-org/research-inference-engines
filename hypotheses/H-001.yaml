@@ -29,3 +29,9 @@ decision_rule:
   refute_if: {all: [T1, T2, T3, T4, T6]}
 changes:
   - {date: 2026-12-25, what: "Created", why: "Frozen before the data was collected"}
+verdict:
+  status: refuted
+  judged_by: kun-yu
+  judged_at: 2026-12-27
+  evidence: [P-001, P-002]
+  reasons: "T1 to T4 and T6 hold, T5 does not: all four workloads fail, so tuning did not bring the gap to 20% or less in any of them. Text rose from 23% to 52% and image generation went from 41% to 36%, with a tuned lower bound of 22%. Speech (700% tuned) and image understanding (228%) include runs that failed; without the failing program the gaps are 234% and 34% and the outcomes are the same. This covers one L40S, one model per workload and the versions recorded in D-002."
