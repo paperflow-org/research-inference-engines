@@ -1,0 +1,27 @@
+schema_version: "1.0"
+panels:
+  - title: "The Question"
+    blocks:
+      - {text: text.md#question}
+      - {asset: assets/pipeline.svg, alt: "Same model and card, different inference programs, default and tuned settings, repeated rounds, then the gap between fastest and slowest"}
+      - {heading: "What we expected", text: text.md#expected}
+      - heading: "Verdict"
+        hypotheses:
+          - {ref: inf:H-001, label: "Equal tuning closes the gap between inference programs"}
+      - {heading: "How we measured", text: text.md#method}
+  - title: "The Gap Stays"
+    blocks:
+      - stats:
+          - {value: "{{cell:inf:P-001#text@gap_tuned}}", label: "text, after tuning"}
+          - {value: "{{cell:inf:P-001#asr@gap_tuned}}", label: "speech"}
+          - {value: "{{cell:inf:P-001#image@gap_tuned}}", label: "image generation"}
+          - {value: "{{cell:inf:P-001#vlm@gap_tuned}}", label: "image understanding"}
+      - {product: inf:P-001, as: image}
+      - {text: text.md#gap}
+      - {heading: "Read with care", text: text.md#limits, style: note}
+  - title: "Which Program Was Fast"
+    blocks:
+      - {product: inf:P-003, as: image}
+      - {text: text.md#fast}
+      - {text: text.md#close, style: banner}
+      - {heading: "Check it yourself", text: text.md#study, style: callout}

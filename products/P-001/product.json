@@ -42,7 +42,7 @@
   ],
   "code": {
     "path": "tools/analysis/gaps.py",
-    "commit": "c60d502"
+    "commit": "4db68f4"
   },
   "params": {},
   "outputs": [
@@ -50,6 +50,12 @@
       "role": "data",
       "path": "data.csv",
       "sha256": "90ad3ea205bf73ac6b69de046f713f4461834facbb7c2b2f10cb6c6a7ef807c5"
+    },
+    {
+      "role": "chart",
+      "chart": "gap-by-workload",
+      "path": "gap-by-workload.svg",
+      "sha256": "5ce586d7c43b2fef128413c049da4e24d2b876f0ea876ef431f7215e01e45c81"
     }
   ],
   "key": [

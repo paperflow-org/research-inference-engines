@@ -1,0 +1,16 @@
+name: inference-gap
+title: Can tuning make inference programs equally fast?
+schema_version: "1.0"
+language: en
+subtitle: "Offline batch inference on one GPU, with the decision rule fixed in advance"
+event: "Draft for discussion"
+footer: "One NVIDIA L40S per run. Study, data and code: github.com/paperflow-org/research-inference-engines"
+theme: {primary: "#14305c", accent: "#b3122b"}
+authors:
+  - Kun Yu
+format:
+  width: 36
+  height: 24
+  unit: in
+studies:
+  inf: ../..

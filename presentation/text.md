@@ -2,7 +2,7 @@
 
 ## r-1
 
-Each program ran the same model on one NVIDIA `L40S` as one offline batch, first at its default settings and then at the best settings found in {{literal: 20}} tuning trials. The gap is the throughput of the fastest program over that of the slowest, minus one. The frozen rule counts a workload as holding when the gap is above {{literal: 20%}} at default settings and at most {{literal: 20%}} after tuning. Intervals are {{literal: 95%}} CI over rounds. The first chart shows the measured gaps on a log scale with the threshold drawn in; their intervals are given below.
+Each program ran the same model on one NVIDIA `L40S` as one offline batch, first at its default settings and then at the best settings found in {{literal: 20}} tuning trials. The gap is the throughput of the fastest program over that of the slowest, minus one. The frozen rule counts a workload as holding when the gap is above {{literal: 20%}} at default settings and at most {{literal: 20%}} after tuning. Intervals are {{literal: 95%}} CI over rounds. The first figure shows the gaps and their intervals on a log scale, with the threshold drawn in.
 
 ### What the rule tested
 
@@ -26,7 +26,7 @@ Leaving SGLang out, the speech gap is {{cell:P-001#asr@rest_default}} at default
 
 ### Which programs were fast
 
-This part was not in the frozen rule and only describes the runs. After tuning, vLLM was the fastest in text processing, speech recognition and image understanding, and TensorRT-LLM in image generation. The second chart and the table give each program's speed as a share of the fastest one in the same workload.
+This part was not in the frozen rule and only describes the runs. After tuning, vLLM was the fastest in text processing, speech recognition and image understanding, and TensorRT-LLM in image generation. The second figure gives each program's speed as a share of the fastest one in the same workload.
 
 SGLang came close to vLLM in image understanding, at {{cell:P-003#vlm|sglang@share_tuned}} of its speed, and was far behind in speech recognition, at {{cell:P-003#asr|sglang@share_tuned}}. The leading image generators are closer together than some programs' own spread between rounds, so their order is not settled. Settings picked on the smaller tuning set did not always carry over: LMDeploy understood images at {{cell:P-003#vlm|lmdeploy@throughput_default}} output tokens per second at default settings and {{cell:P-003#vlm|lmdeploy@throughput_tuned}} tuned.
 

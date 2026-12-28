@@ -26,7 +26,7 @@
   ],
   "code": {
     "path": "tools/analysis/gaps.py",
-    "commit": "c60d502"
+    "commit": "4db68f4"
   },
   "params": {},
   "outputs": [
@@ -34,6 +34,12 @@
       "role": "data",
       "path": "data.csv",
       "sha256": "70db223a5b5be1a083796735f1c1ec4a0a23626e7b806f36912d9173ee596bb1"
+    },
+    {
+      "role": "chart",
+      "chart": "share-of-fastest",
+      "path": "share-of-fastest.svg",
+      "sha256": "e0e1b9b61a84c3c3a468223525661bb0ad205b6898f084b01e04c2e8a080fbe1"
     }
   ],
   "key": [

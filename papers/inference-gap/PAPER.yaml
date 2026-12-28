@@ -1,0 +1,7 @@
+name: inference-gap
+title: "Equal tuning does not close the throughput gap between inference programs on one GPU"
+schema_version: "1.0"
+language: en
+venue: Draft, no venue yet
+studies:
+  inf: ../..

@@ -1,0 +1,32 @@
+schema_version: "1.0"
+items:
+  - {ref: inf:H-001, role: claim}
+  - {ref: inf:I-001, role: claim, note: "The contribution"}
+  - {ref: inf:R-1, role: evidence, note: "The results section"}
+  - {ref: inf:Q-001, role: evidence}
+  - {ref: inf:Q-002, role: evidence}
+  - {ref: inf:Q-003, role: evidence}
+  - {ref: inf:Q-004, role: evidence}
+  - {ref: inf:P-001, role: evidence}
+  - {ref: inf:P-002, role: evidence, note: "Count of outcomes"}
+  - {ref: inf:P-003, role: evidence, note: "Per-program speed, context"}
+  - {ref: inf:P-004, role: method, note: "Software measured"}
+  - {ref: inf:D-001, role: method, note: "Tuning trials"}
+  - {ref: inf:D-002, role: method, note: "Timed rounds"}
+  - {ref: inf:measurement, role: method}
+  - {ref: inf:batch-settings, role: method}
+  - {ref: inf:tuning-space, role: method}
+  - {ref: inf:S-001, role: background}
+  - {ref: inf:S-002, role: background}
+  - {ref: inf:S-003, role: background}
+  - {ref: inf:S-004, role: background}
+  - {ref: inf:S-005, role: background}
+  - {ref: inf:S-006, role: background}
+  - {ref: inf:S-007, role: background}
+  - {ref: inf:S-011, role: background}
+  - {ref: inf:S-012, role: background}
+  - {ref: inf:S-013, role: background}
+  - {ref: inf:S-014, role: background}
+  - {ref: inf:S-008, role: dropped, note: "A pilot or serving result the paper does not rely on"}
+  - {ref: inf:S-009, role: dropped, note: "A pilot or serving result the paper does not rely on"}
+  - {ref: inf:S-010, role: dropped, note: "A pilot or serving result the paper does not rely on"}

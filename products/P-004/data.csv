@@ -1,0 +1,20 @@
+task,name,version,model,precision,inputs,workload,program
+Text,LMDeploy,0.18.0,Qwen/Qwen3-8B,bfloat16,1319,text,lmdeploy
+Text,MAX,26.8.0,Qwen/Qwen3-8B,bfloat16,1319,text,max
+Text,SGLang,1.0.1,Qwen/Qwen3-8B,bfloat16,1319,text,sglang
+Text,TensorRT-LLM,1.3.0,Qwen/Qwen3-8B,bfloat16,1319,text,trtllm
+Text,vLLM,0.36.0,Qwen/Qwen3-8B,bfloat16,1319,text,vllm
+Speech,faster-whisper,1.2.1,openai/whisper-large-v3-turbo,float16,2611,asr,faster-whisper
+Speech,SGLang,1.0.1,openai/whisper-large-v3-turbo,float16,2611,asr,sglang
+Speech,TensorRT-LLM,1.3.0,openai/whisper-large-v3-turbo,float16,2611,asr,trtllm
+Speech,vLLM,0.36.0,openai/whisper-large-v3-turbo,float16,2611,asr,vllm
+Image generation,diffusers,0.43.0,black-forest-labs/FLUX.2-klein-4B,bfloat16,128,image,diffusers
+Image generation,MAX,26.8.0,black-forest-labs/FLUX.2-klein-4B,bfloat16,128,image,max
+Image generation,SGLang,1.0.1,black-forest-labs/FLUX.2-klein-4B,bfloat16,128,image,sglang
+Image generation,TensorRT-LLM,1.3.0,black-forest-labs/FLUX.2-klein-4B,bfloat16,128,image,trtllm
+Image generation,vLLM-Omni,0.34.0,black-forest-labs/FLUX.2-klein-4B,bfloat16,128,image,vllm-omni
+Image understanding,LMDeploy,0.18.0,Qwen/Qwen3-VL-8B-Instruct,bfloat16,805,vlm,lmdeploy
+Image understanding,MAX,26.8.0,Qwen/Qwen3-VL-8B-Instruct,bfloat16,805,vlm,max
+Image understanding,SGLang,1.0.1,Qwen/Qwen3-VL-8B-Instruct,bfloat16,805,vlm,sglang
+Image understanding,TensorRT-LLM,1.3.0,Qwen/Qwen3-VL-8B-Instruct,bfloat16,805,vlm,trtllm
+Image understanding,vLLM,0.36.0,Qwen/Qwen3-VL-8B-Instruct,bfloat16,805,vlm,vllm

@@ -1,0 +1,104 @@
+{
+  "id": "P-004",
+  "schema_version": "1.0",
+  "kind": "table",
+  "title": "Software and models measured",
+  "question": "Which program versions, models and precision ran on how many inputs in each workload?",
+  "answers": [
+    "Q-001",
+    "Q-002",
+    "Q-003",
+    "Q-004"
+  ],
+  "tests": [],
+  "purpose": "context",
+  "inputs": [
+    {
+      "ref": "D-002",
+      "sha256": "ae7fcb1a86fcc7ed7e7a42bfd6a9df994939c16a166c15de7f089105b7b4f67a"
+    }
+  ],
+  "rules": [
+    {
+      "name": "measurement",
+      "version": 5,
+      "sha256": "f0d78b26c513ee2a8d5152bb8cadaf4f1f18f61d9c7e0725cf8e4bbd5916c4f0"
+    }
+  ],
+  "code": {
+    "path": "tools/analysis/gaps.py",
+    "commit": "0cb4269"
+  },
+  "params": {},
+  "outputs": [
+    {
+      "role": "data",
+      "path": "data.csv",
+      "sha256": "efe408473a044ca96e6328d0090c2d00e8dbe2a5cec6a9a99eb60fc346350260"
+    }
+  ],
+  "key": [
+    "workload",
+    "program"
+  ],
+  "columns": [
+    {
+      "name": "task",
+      "type": "string",
+      "role": "label",
+      "label": "Task"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "role": "label",
+      "label": "Program"
+    },
+    {
+      "name": "version",
+      "type": "string",
+      "role": "label",
+      "label": "Version"
+    },
+    {
+      "name": "model",
+      "type": "string",
+      "role": "label",
+      "label": "Model"
+    },
+    {
+      "name": "precision",
+      "type": "string",
+      "role": "label",
+      "label": "Precision"
+    },
+    {
+      "name": "inputs",
+      "type": "int",
+      "role": "measure",
+      "label": "Inputs",
+      "format": "#,##0"
+    },
+    {
+      "name": "workload",
+      "type": "string",
+      "role": "key",
+      "label": "Workload"
+    },
+    {
+      "name": "program",
+      "type": "string",
+      "role": "key",
+      "label": "Program id"
+    }
+  ],
+  "limits": [
+    {
+      "text": "Versions are those of the pinned container images and environments used for every timed run. All ran on one NVIDIA L40S per job.",
+      "severity": "info"
+    }
+  ],
+  "status": "ok",
+  "built_by": "kun-yu",
+  "built_at": "2026-12-27"
+}
