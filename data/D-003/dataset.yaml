@@ -1,0 +1,36 @@
+id: D-003
+schema_version: "1.0"
+title: Diagnosis runs of the two failures
+status: active
+derived_from: []
+method:
+  protocol: method.md
+  collect: tools/hpc/diag/diag.sbatch
+  params: {runs: 7, cap: 256}
+  cites: []
+runs: runs.csv
+collected_at: 2026-12-27
+raw:
+  storage: git
+  readonly: true
+manifest: manifest.json
+tables:
+  - name: runs
+    file: derived/runs.csv
+    key: [run_id]
+    columns:
+      - {name: run_id, type: string, role: key}
+      - {name: program, type: string, role: dimension}
+      - {name: workload, type: string, role: dimension}
+      - {name: job, type: string, role: dimension}
+      - {name: order, type: int, role: dimension}
+      - {name: cap, type: int, role: dimension}
+      - {name: ok, type: bool, role: measure}
+      - {name: run_s, type: float, role: measure, unit: s}
+      - {name: n, type: int, role: measure}
+      - {name: listen_overflows, type: int, role: measure}
+      - {name: somaxconn, type: int, role: dimension}
+      - {name: error, type: string, role: note}
+      - {name: node, type: string, role: dimension}
+      - {name: driver, type: string, role: dimension}
+      - {name: code, type: string, role: dimension}

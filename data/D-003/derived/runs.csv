@@ -1,0 +1,8 @@
+run_id,program,workload,job,order,cap,ok,run_s,n,listen_overflows,somaxconn,error,node,driver,code
+sglang__asr__13040198-1-cap0,sglang,asr,13040198,1,0,true,370.419,2611,5977,2048,,d4050,595.58.03,4845515
+sglang__asr__13040198-2-cap256,sglang,asr,13040198,2,256,true,322.224,2611,0,2048,,d4050,595.58.03,4845515
+sglang__asr__13040198-3-cap0,sglang,asr,13040198,3,0,false,,,5246,2048,"ConnectTimeout: HTTPConnectionPool(host='127.0.0.1', port=57845): Max retries exceeded with url: /v1/audio/transcriptions (Caused by ConnectTimeoutError(<HTTPConnection(host='127.0.0.1', port=57845) a",d4050,595.58.03,4845515
+sglang__asr__13040198-4-cap256,sglang,asr,13040198,4,256,true,424.291,2611,0,2048,,d4050,595.58.03,4845515
+max__vlm__13040199-1-cap256,max,vlm,13040199,1,256,true,776.253,805,5246,2048,,d4050,595.58.03,4845515
+max__vlm__13040199-2-cap0,max,vlm,13040199,2,0,true,826.094,805,0,2048,,d4050,595.58.03,4845515
+max__vlm__13040199-3-cap256,max,vlm,13040199,3,256,true,835.85,805,0,2048,,d4050,595.58.03,4845515
