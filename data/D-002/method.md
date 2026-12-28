@@ -33,3 +33,12 @@ Chosen before the first timed run: for each program and workload, the trial of D
 | vlm | sglang | 11 | `{"mem_fraction_static":0.9,"attention_backend":"triton"}` |
 | vlm | trtllm | 4 | `{"max_batch_size":256,"free_gpu_memory_fraction":0.95,"enable_chunked_prefill":true}` |
 | vlm | vllm | 4 | `{"attention_backend":"FLASHINFER"}` |
+
+## What happened
+
+All 190 runs have a result: 182 succeeded and 8 failed. Every job ran commit 893c3df under driver 595.58.03. `runs.csv` lists the jobs.
+
+- **Nodes.** Rounds ran on `d4050`, except image generation round 1 and image understanding round 2 on `d4073`. Both jobs of a split round ran on one node. Two jobs of this study sometimes ran on one node at once, each with its own card, and other users' work may have shared the node.
+- **Excluded nodes.** `d4049` and `d4051` have drivers too old for the programs. One speech job landed on `d4049` and left without starting a run.
+- **Failed runs.** SGLang speech failed 4 times (default in round 4, tuned in rounds 2, 4 and 5): a connection to its server timed out. MAX image understanding failed 4 times (default and tuned in rounds 3 and 4): the server answered HTTP 408 because a request body did not arrive within 30 seconds. They are recorded as failures of the program. The test script hands over every input at once, which may be what triggers both; this has not been tested.
+- **Spread.** SGLang speech throughput varies from 46 to 85 seconds of audio per second between runs that succeeded. Image generation also varies between rounds, by up to about a third. Text varies much less for most programs.

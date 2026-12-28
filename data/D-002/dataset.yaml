@@ -5,10 +5,41 @@ status: active
 derived_from: []
 method:
   protocol: method.md
+  collect: tools/hpc/round/round.sbatch, then tools/hpc/round/collect.py
+  params: {rounds: 5, programs_and_workloads: 19, runs: 190, seed: 20261225, warmup_items: 16}
   cites: []
 runs: runs.csv
+collected_at: 2026-12-27
 raw:
   storage: git
   readonly: true
 manifest: manifest.json
-tables: []
+tables:
+  - name: rounds
+    file: derived/rounds.csv
+    key: [trial_id]
+    columns:
+      - {name: trial_id, type: string, role: key}
+      - {name: program, type: string, role: dimension}
+      - {name: version, type: string, role: dimension}
+      - {name: model, type: string, role: dimension}
+      - {name: precision, type: string, role: dimension}
+      - {name: workload, type: string, role: dimension}
+      - {name: round, type: int, role: dimension}
+      - {name: config, type: string, role: dimension}
+      - {name: order, type: int, role: dimension}
+      - {name: trial, type: int, role: dimension}
+      - {name: settings, type: string, role: dimension}
+      - {name: failed, type: bool, role: measure}
+      - {name: error, type: string, role: note}
+      - {name: throughput, type: float, role: measure}
+      - {name: work, type: float, role: measure}
+      - {name: work_unit, type: string, role: dimension}
+      - {name: run_s, type: float, role: measure, unit: s}
+      - {name: quality, type: float, role: measure}
+      - {name: quality_metric, type: string, role: dimension}
+      - {name: peak_memory_mib, type: int, role: measure, unit: MiB}
+      - {name: node, type: string, role: dimension}
+      - {name: driver, type: string, role: dimension}
+      - {name: job, type: string, role: dimension}
+      - {name: code, type: string, role: dimension}

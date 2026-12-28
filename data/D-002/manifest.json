@@ -1,5 +1,16 @@
 {
   "schema_version": "1.0",
-  "files": [],
-  "dir_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  "files": [
+    {
+      "path": "derived/rounds.csv",
+      "sha256": "fd605b8d6bb6d2f99ddea23338c1630fa920c0c1a1283752338736dc0ff7190d",
+      "bytes": 50408
+    },
+    {
+      "path": "raw/rounds.jsonl",
+      "sha256": "c11b32ea379ed5fc9c54d2343cd232d62c5351090d13e8ee194f6e1b21750985",
+      "bytes": 146186
+    }
+  ],
+  "dir_sha256": "ae7fcb1a86fcc7ed7e7a42bfd6a9df994939c16a166c15de7f089105b7b4f67a"
 }
