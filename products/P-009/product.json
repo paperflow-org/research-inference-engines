@@ -1,0 +1,150 @@
+{
+  "id": "P-009",
+  "schema_version": "1.0",
+  "kind": "table",
+  "title": "Job time of each program, by workload",
+  "question": "Which program finished each workload's fixed job first, how long did each take, and how many times the fastest is that?",
+  "answers": [
+    "Q-001",
+    "Q-002",
+    "Q-003",
+    "Q-004"
+  ],
+  "tests": [],
+  "purpose": "context",
+  "inputs": [
+    {
+      "ref": "D-002",
+      "sha256": "ae7fcb1a86fcc7ed7e7a42bfd6a9df994939c16a166c15de7f089105b7b4f67a"
+    }
+  ],
+  "rules": [
+    {
+      "name": "measurement",
+      "version": 5,
+      "sha256": "f0d78b26c513ee2a8d5152bb8cadaf4f1f18f61d9c7e0725cf8e4bbd5916c4f0"
+    }
+  ],
+  "code": {
+    "path": "tools/analysis/times.py",
+    "commit": "9ddb6d8"
+  },
+  "params": {},
+  "outputs": [
+    {
+      "role": "data",
+      "path": "data.csv",
+      "sha256": "0c0180afe4b2d8807f4a433378a7e924bb15d40cf7770eb7675b079743efa344"
+    }
+  ],
+  "key": [
+    "workload",
+    "program"
+  ],
+  "columns": [
+    {
+      "name": "task",
+      "type": "string",
+      "role": "label",
+      "label": "Task"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "role": "label",
+      "label": "Program"
+    },
+    {
+      "name": "run_s_default",
+      "type": "float",
+      "role": "measure",
+      "label": "Default",
+      "format": "0.0",
+      "unit": "s"
+    },
+    {
+      "name": "run_s_tuned",
+      "type": "float",
+      "role": "measure",
+      "label": "Tuned",
+      "format": "0.0",
+      "unit": "s"
+    },
+    {
+      "name": "best",
+      "type": "string",
+      "role": "label",
+      "label": "Faster setting"
+    },
+    {
+      "name": "best_s",
+      "type": "float",
+      "role": "measure",
+      "label": "Faster time",
+      "format": "0.0",
+      "unit": "s"
+    },
+    {
+      "name": "times_fastest",
+      "type": "float",
+      "role": "measure",
+      "label": "Times the fastest",
+      "format": "0.00"
+    },
+    {
+      "name": "rounds_won",
+      "type": "int",
+      "role": "measure",
+      "label": "Rounds won"
+    },
+    {
+      "name": "load_s",
+      "type": "float",
+      "role": "measure",
+      "label": "Model loading",
+      "format": "0",
+      "unit": "s"
+    },
+    {
+      "name": "rounds_default",
+      "type": "int",
+      "role": "measure",
+      "label": "Default runs"
+    },
+    {
+      "name": "rounds_tuned",
+      "type": "int",
+      "role": "measure",
+      "label": "Tuned runs"
+    },
+    {
+      "name": "workload",
+      "type": "string",
+      "role": "key",
+      "label": "Workload"
+    },
+    {
+      "name": "program",
+      "type": "string",
+      "role": "key",
+      "label": "Program id"
+    }
+  ],
+  "limits": [
+    {
+      "text": "Descriptive only, and the fastest is picked from the same runs: the frozen rule does not test these values and no interval is given.",
+      "severity": "warn"
+    },
+    {
+      "text": "Times leave out model loading and warm-up. Loading is listed apart and varied widely between runs on the shared cluster.",
+      "severity": "info"
+    },
+    {
+      "text": "SGLang speech rests on 4 default and 2 tuned runs, MAX image understanding on 3 and 3, the rest on 5.",
+      "severity": "info"
+    }
+  ],
+  "status": "ok",
+  "built_by": "kun-yu",
+  "built_at": "2026-12-27"
+}

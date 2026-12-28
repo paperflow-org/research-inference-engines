@@ -1,0 +1,20 @@
+task,name,run_s_default,run_s_tuned,best,best_s,times_fastest,rounds_won,load_s,rounds_default,rounds_tuned,workload,program
+Text,vLLM,101.7,82.2,tuned,82.2,1.0,5,38.8,5,5,text,vllm
+Text,LMDeploy,114.4,88.0,tuned,88.0,1.07,0,17.3,5,5,text,lmdeploy
+Text,SGLang,98.0,98.1,default,98.0,1.19,0,110.4,5,5,text,sglang
+Text,MAX,99.9,99.6,tuned,99.6,1.21,0,52.7,5,5,text,max
+Text,TensorRT-LLM,120.9,125.0,default,120.9,1.47,0,54.6,5,5,text,trtllm
+Speech,vLLM,48.9,45.9,tuned,45.9,1.0,5,34.3,5,5,asr,vllm
+Speech,TensorRT-LLM,50.9,49.9,tuned,49.9,1.09,0,43.4,5,5,asr,trtllm
+Speech,faster-whisper,164.8,152.9,tuned,152.9,3.34,0,1.2,5,5,asr,faster-whisper
+Speech,SGLang,322.1,364.7,default,322.1,7.02,0,100.0,4,2,asr,sglang
+Image generation,SGLang,124.9,136.7,default,124.9,1.0,3,89.9,5,5,image,sglang
+Image generation,TensorRT-LLM,125.5,125.0,tuned,125.0,1.0,2,43.6,5,5,image,trtllm
+Image generation,diffusers,176.5,137.7,tuned,137.7,1.1,0,7.0,5,5,image,diffusers
+Image generation,vLLM-Omni,152.3,145.5,tuned,145.5,1.17,0,31.0,5,5,image,vllm-omni
+Image generation,MAX,172.3,169.6,tuned,169.6,1.36,0,91.7,5,5,image,max
+Image understanding,vLLM,256.9,243.3,tuned,243.3,1.0,5,47.2,5,5,vlm,vllm
+Image understanding,SGLang,269.7,248.8,tuned,248.8,1.02,0,109.3,5,5,vlm,sglang
+Image understanding,LMDeploy,289.0,325.3,default,289.0,1.19,0,33.9,5,5,vlm,lmdeploy
+Image understanding,TensorRT-LLM,316.7,309.3,tuned,309.3,1.27,0,67.6,5,5,vlm,trtllm
+Image understanding,MAX,803.1,801.0,tuned,801.0,3.29,0,86.8,3,3,vlm,max
