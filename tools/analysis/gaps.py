@@ -127,4 +127,4 @@ for workload in TASKS:
             row.update({f"rounds_{c}": len(v), f"throughput_{c}": round(gmean(v), 3), f"share_{c}": round(gmean(v) / best[c], 4)})
         row["failed_runs"] = sum(r["engine"] == engine and not r["ok"] for r in mine)
         per.append(row)
-write("P-003", per)
+write("P-003", [{k: row[k] for k in ["task", "name", "share_default", "share_tuned", "throughput_default", "throughput_tuned", "unit", "rounds_default", "rounds_tuned", "failed_runs", "workload", "program"]} for row in per])
