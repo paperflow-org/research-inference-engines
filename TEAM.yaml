@@ -3,3 +3,6 @@ members:
   - id: kun-yu
     name: Kun Yu
     from: 2026-12-25
+ai_reviewers:
+  - {id: claude-referee, agent: claude, persona: referee, max: 8}
+  - {id: codex-methods, agent: codex, persona: methods, max: 8}
