@@ -4,6 +4,8 @@ A study, built with [Paperflow](https://github.com/paperflow-org/paperflow), of 
 
 **Status: H-001 is refuted (2026-12-27).** Equal tuning did not bring the gap between the fastest and the slowest software down to 20% in any of the four workloads. The [report](presentation/text.md) gives the numbers, the runs that failed and what the result does not show; `paperflow viewer` shows it with its charts. The data are the tuning trials ([D-001](data/D-001/)) and five timed rounds ([D-002](data/D-002/)); the decision rule and its settings are in [`rules/`](rules/). [H-002](hypotheses/H-002.yaml) has no verdict.
 
+There is also a draft [paper](papers/inference-gap/text.md) and a 36x24 in [poster](posters/inference-gap/); `paperflow viewer` shows both.
+
 ## Question
 
 When the model and the card stay the same and only the software changes, does execution efficiency differ by enough to matter?
