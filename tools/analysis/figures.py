@@ -1,4 +1,4 @@
-"""Draw the chart outputs of P-001 and P-003 from their data tables.
+"""Draw the chart outputs of P-001, P-003 and P-009 from their data tables.
 
 Usage: uv run --with matplotlib==3.10.* python tools/analysis/figures.py
 """
@@ -78,5 +78,29 @@ def shares():
     save(fig, "P-003", "share-of-fastest.svg")
 
 
+def times():
+    rows = table("P-009")
+    tasks = list(dict.fromkeys(r["task"] for r in rows))
+    groups = [[r for r in rows if r["task"] == task] for task in tasks]
+    fig, axes = plt.subplots(len(tasks), 1, figsize=(8, 10.5), layout="constrained", height_ratios=[len(g) for g in groups])
+    for ax, task, mine in zip(axes, tasks, groups):
+        longest = max(float(r[f"{c}_s"]) for r in mine for c in ("default", "tuned"))
+        for config, colour, shift in (("default", BLUE, -0.2), ("tuned", ORANGE, 0.2)):
+            values = [float(r[f"{config}_s"]) for r in mine]
+            ax.barh([i + shift for i in range(len(mine))], values, height=0.36, color=colour, label=config.capitalize() if task == tasks[0] else None)
+            for i, (r, v) in enumerate(zip(mine, values)):
+                ax.annotate(f"{v:.0f} s · {float(r[f'{config}_times']):.2f}×", (v, i + shift), xytext=(4, 0), textcoords="offset points", va="center", fontsize=10.5)
+        ax.set_yticks(range(len(mine)), [r["name"] for r in mine], fontsize=12)
+        ax.set_ylim(len(mine) - 0.5, -0.5)
+        ax.set_xlim(0, longest * 1.24)
+        ax.tick_params(axis="x", labelsize=11)
+        ax.set_title(task, loc="left", fontsize=13, fontweight="bold")
+        clean(ax)
+    fig.legend(loc="outside upper center", ncols=2, frameon=False)
+    fig.supxlabel("Seconds to finish the whole set of inputs; × is against the fastest under the same setting", fontsize=11.5)
+    save(fig, "P-009", "job-time.svg")
+
+
 gaps()
 shares()
+times()
