@@ -1,0 +1,131 @@
+{
+  "id": "P-005",
+  "schema_version": "1.0",
+  "kind": "table",
+  "title": "Gap between programs under other readings",
+  "question": "Does the gap stay above the threshold if the comparison is read in another defensible way?",
+  "answers": [
+    "Q-001",
+    "Q-002",
+    "Q-003",
+    "Q-004"
+  ],
+  "tests": [],
+  "purpose": "context",
+  "inputs": [
+    {
+      "ref": "D-002",
+      "sha256": "ae7fcb1a86fcc7ed7e7a42bfd6a9df994939c16a166c15de7f089105b7b4f67a"
+    }
+  ],
+  "rules": [
+    {
+      "name": "measurement",
+      "version": 5,
+      "sha256": "f0d78b26c513ee2a8d5152bb8cadaf4f1f18f61d9c7e0725cf8e4bbd5916c4f0"
+    }
+  ],
+  "code": {
+    "path": "tools/analysis/checks.py",
+    "commit": "a955f4c"
+  },
+  "params": {},
+  "outputs": [
+    {
+      "role": "data",
+      "path": "data.csv",
+      "sha256": "52c2716edee504f259f2af20b075864692592ec02833d06eda468f3d38231848"
+    }
+  ],
+  "key": [
+    "workload",
+    "id"
+  ],
+  "columns": [
+    {
+      "name": "task",
+      "type": "string",
+      "role": "label",
+      "label": "Task"
+    },
+    {
+      "name": "check",
+      "type": "string",
+      "role": "label",
+      "label": "Reading"
+    },
+    {
+      "name": "gap_default",
+      "type": "float",
+      "role": "measure",
+      "label": "Default gap",
+      "format": "0%"
+    },
+    {
+      "name": "gap_default_low",
+      "type": "float",
+      "role": "measure",
+      "label": "95% low",
+      "format": "0%"
+    },
+    {
+      "name": "gap_default_high",
+      "type": "float",
+      "role": "measure",
+      "label": "95% high",
+      "format": "0%"
+    },
+    {
+      "name": "gap_tuned",
+      "type": "float",
+      "role": "measure",
+      "label": "Tuned gap",
+      "format": "0%"
+    },
+    {
+      "name": "gap_tuned_low",
+      "type": "float",
+      "role": "measure",
+      "label": "95% low",
+      "format": "0%"
+    },
+    {
+      "name": "gap_tuned_high",
+      "type": "float",
+      "role": "measure",
+      "label": "95% high",
+      "format": "0%"
+    },
+    {
+      "name": "outcome",
+      "type": "string",
+      "role": "label",
+      "label": "Outcome"
+    },
+    {
+      "name": "workload",
+      "type": "string",
+      "role": "key",
+      "label": "Workload"
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "role": "key",
+      "label": "Check"
+    }
+  ],
+  "limits": [
+    {
+      "text": "Exploratory: these readings were chosen after the results and the review of the paper were known. The frozen rule and its outcome are P-001.",
+      "severity": "warn"
+    },
+    {
+      "text": "The widened interval shares 0.05 over all pairs of programs (Bonferroni), which is deliberately strict. No interval is given for a comparison with fewer than three shared rounds, such as tuned speech recognition.",
+      "severity": "info"
+    }
+  ],
+  "status": "ok",
+  "built_by": "kun-yu",
+  "built_at": "2026-12-27"
+}

@@ -15,7 +15,7 @@ panels:
           - {value: "{{cell:inf:P-001#text@gap_tuned}}", label: "text, after tuning"}
           - {value: "{{cell:inf:P-001#asr@gap_tuned}}", label: "speech"}
           - {value: "{{cell:inf:P-001#image@gap_tuned}}", label: "image generation"}
-          - {value: "{{cell:inf:P-001#vlm@gap_tuned}}", label: "image understanding"}
+          - {value: "{{cell:inf:P-005#vlm|first-margin@gap_tuned}}", label: "image understanding, strict quality margin"}
       - {product: inf:P-001, as: image}
       - {text: text.md#gap}
       - {heading: "Read with care", text: text.md#limits, style: note}

@@ -8,7 +8,7 @@ Before collecting data we wrote down: the gap is above {{literal: 20%}} at defau
 
 ## gap
 
-The gap is how much faster the fastest program is than the slowest. No task came down to the {{literal: 20%}} line. Leaving out the programs with failed runs, speech is still {{cell:inf:P-001#asr@rest_tuned}} and image understanding {{cell:inf:P-001#vlm@rest_tuned}}.
+The gap is how much faster the fastest program is than the slowest. No task came down to the {{literal: 20%}} line. Without SGLang, which had failed runs, speech is still {{cell:inf:P-001#asr@rest_tuned}}. The figure shows image understanding at the quality margin the rule ended with, {{cell:inf:P-001#vlm@gap_tuned}}, almost all of it from MAX.
 
 ## fast
 
@@ -27,7 +27,7 @@ Try a few programs on your own inputs. Tuning one program does not replace that 
 
 ## limits
 
-One card, one model per task, short inputs, no online serving. Some SGLang speech and MAX image understanding runs failed. Image generation is close to the line and varies between rounds.
+One card, one model per task, short inputs, no online serving, one random search per program, causes not studied. Image generation and image understanding clear the line only narrowly, and not under the strictest checks.
 
 ## study
 

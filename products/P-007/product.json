@@ -1,0 +1,108 @@
+{
+  "id": "P-007",
+  "schema_version": "1.0",
+  "kind": "table",
+  "title": "How much of each search space the tuning trials covered",
+  "question": "How many of the possible configurations did the equal trial budget try for each program, and how many trials failed?",
+  "answers": [
+    "Q-001",
+    "Q-002",
+    "Q-003",
+    "Q-004"
+  ],
+  "tests": [],
+  "purpose": "context",
+  "inputs": [
+    {
+      "ref": "D-001",
+      "sha256": "e4cd08a98462ecfb60aa0b53d8d55626e6f3aab9878014a7db2889564748652a"
+    }
+  ],
+  "rules": [
+    {
+      "name": "measurement",
+      "version": 5,
+      "sha256": "f0d78b26c513ee2a8d5152bb8cadaf4f1f18f61d9c7e0725cf8e4bbd5916c4f0"
+    },
+    {
+      "name": "tuning-space",
+      "version": 1,
+      "sha256": "8f1c1eac22d4b243929d861fb3124bf423878a31ce4017f096d3803ea06a3868"
+    }
+  ],
+  "code": {
+    "path": "tools/analysis/checks.py",
+    "commit": "a955f4c"
+  },
+  "params": {},
+  "outputs": [
+    {
+      "role": "data",
+      "path": "data.csv",
+      "sha256": "53c89c30684fb38e56eba082f0bde8174d10c4da3a0f8869cb4d67b592a86e45"
+    }
+  ],
+  "key": [
+    "workload",
+    "program"
+  ],
+  "columns": [
+    {
+      "name": "task",
+      "type": "string",
+      "role": "label",
+      "label": "Task"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "role": "label",
+      "label": "Program"
+    },
+    {
+      "name": "possible",
+      "type": "int",
+      "role": "measure",
+      "label": "Possible configurations"
+    },
+    {
+      "name": "drawn",
+      "type": "int",
+      "role": "measure",
+      "label": "Distinct tried"
+    },
+    {
+      "name": "trials",
+      "type": "int",
+      "role": "measure",
+      "label": "Trials"
+    },
+    {
+      "name": "failed",
+      "type": "int",
+      "role": "measure",
+      "label": "Failed trials"
+    },
+    {
+      "name": "workload",
+      "type": "string",
+      "role": "key",
+      "label": "Workload"
+    },
+    {
+      "name": "program",
+      "type": "string",
+      "role": "key",
+      "label": "Program id"
+    }
+  ],
+  "limits": [
+    {
+      "text": "One random search with one seed per program and workload.",
+      "severity": "info"
+    }
+  ],
+  "status": "ok",
+  "built_by": "kun-yu",
+  "built_at": "2026-12-27"
+}

@@ -9,4 +9,6 @@ concerns:
   - PS-2
   - PS-5
   - inf:D-002
-disposition: pending
+disposition: partly
+response: "Token totals barely differ; added the gaps by job time (P-005), which are nearly the same. Throughput stays the measure the rule fixes."
+responded_by: kun-yu

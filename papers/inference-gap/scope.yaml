@@ -1,5 +1,5 @@
 schema_version: "1.0"
-main_claim: "In offline batch inference on one NVIDIA L40S, the choice of inference software matters: after an equal tuning budget the fastest program is still more than a fifth faster than the slowest in all four workloads measured."
+main_claim: "In offline batch inference on one NVIDIA L40S, under a rule fixed in advance, an equal tuning budget did not bring the slowest program within a fifth of the fastest in any of four workloads. The result is clear for text processing and speech recognition and narrow for image generation and image understanding."
 selected:
   - {ref: inf:H-001, role: result}
 excluded: []

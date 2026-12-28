@@ -11,4 +11,6 @@ concerns:
   - PS-7
   - inf:tuning-space
   - inf:D-001
-disposition: pending
+disposition: addressed
+response: "Added search space sizes, distinct configurations and failed trials per program (P-007)."
+responded_by: kun-yu

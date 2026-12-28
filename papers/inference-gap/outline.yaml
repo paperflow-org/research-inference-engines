@@ -5,7 +5,7 @@ sections:
     kind: abstract
     text: text.md#ps-1
     answers: [inf:H-001]
-    uses: [inf:P-001, inf:P-004]
+    uses: [inf:P-001, inf:P-004, inf:P-005]
   - id: PS-2
     title: Introduction
     kind: introduction
@@ -22,8 +22,8 @@ sections:
     title: Method
     kind: methods
     text: text.md#ps-4
-    uses: [inf:P-001, inf:P-004, inf:measurement, inf:batch-settings, inf:tuning-space]
-    blocks: [{product: inf:P-004, as: table}]
+    uses: [inf:P-001, inf:P-004, inf:P-006, inf:P-007, inf:measurement, inf:batch-settings, inf:tuning-space]
+    blocks: [{product: inf:P-004, as: table}, {product: inf:P-006, as: table}, {product: inf:P-007, as: table}]
   - id: PS-5
     title: Results
     kind: results
@@ -33,16 +33,16 @@ sections:
     kind: discussion
     text: text.md#ps-6
     answers: [inf:H-001]
-    uses: [inf:P-001, inf:P-003, inf:S-001, inf:S-004]
+    uses: [inf:P-001, inf:P-003, inf:P-005, inf:S-001, inf:S-004]
   - id: PS-7
     title: Limitations
     kind: limitations
     text: text.md#ps-7
     answers: [inf:H-001]
-    uses: [inf:P-001, inf:P-003]
+    uses: [inf:P-001, inf:P-003, inf:P-005]
   - id: PS-8
     title: Conclusion
     kind: conclusion
     text: text.md#ps-8
     answers: [inf:H-001]
-    uses: [inf:P-001]
+    uses: [inf:P-001, inf:P-005]

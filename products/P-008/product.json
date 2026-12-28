@@ -1,0 +1,105 @@
+{
+  "id": "P-008",
+  "schema_version": "1.0",
+  "kind": "table",
+  "title": "Diagnosis runs of the two failures",
+  "question": "Do the failed runs recur, and does capping the requests in flight stop them or change the run time?",
+  "answers": [
+    "Q-001",
+    "Q-002",
+    "Q-003",
+    "Q-004"
+  ],
+  "tests": [],
+  "purpose": "context",
+  "inputs": [
+    {
+      "ref": "D-003",
+      "sha256": "21a0a5d1783123affce294b845dae2e754da9655f3b684ada4a0acf339b9c3d6"
+    }
+  ],
+  "rules": [
+    {
+      "name": "measurement",
+      "version": 5,
+      "sha256": "f0d78b26c513ee2a8d5152bb8cadaf4f1f18f61d9c7e0725cf8e4bbd5916c4f0"
+    }
+  ],
+  "code": {
+    "path": "tools/analysis/checks.py",
+    "commit": "a955f4c"
+  },
+  "params": {},
+  "outputs": [
+    {
+      "role": "data",
+      "path": "data.csv",
+      "sha256": "e203e77eb7048daa6c841bf1dc0a214f45b3fcf6926a822a39dfca3d52e8044c"
+    }
+  ],
+  "key": [
+    "program",
+    "cap"
+  ],
+  "columns": [
+    {
+      "name": "name",
+      "type": "string",
+      "role": "label",
+      "label": "Program"
+    },
+    {
+      "name": "in_flight",
+      "type": "string",
+      "role": "label",
+      "label": "Requests in flight"
+    },
+    {
+      "name": "runs",
+      "type": "int",
+      "role": "measure",
+      "label": "Runs"
+    },
+    {
+      "name": "failed",
+      "type": "int",
+      "role": "measure",
+      "label": "Failed"
+    },
+    {
+      "name": "run_s_low",
+      "type": "float",
+      "role": "measure",
+      "label": "Shortest run, s",
+      "format": "0"
+    },
+    {
+      "name": "run_s_high",
+      "type": "float",
+      "role": "measure",
+      "label": "Longest run, s",
+      "format": "0"
+    },
+    {
+      "name": "program",
+      "type": "string",
+      "role": "key",
+      "label": "Program id"
+    },
+    {
+      "name": "cap",
+      "type": "int",
+      "role": "key",
+      "label": "Cap"
+    }
+  ],
+  "limits": [
+    {
+      "text": "Few runs, made after the timed rounds. They show what stopped the SGLang timeouts and are not timed rounds of the rule.",
+      "severity": "warn"
+    }
+  ],
+  "status": "ok",
+  "built_by": "kun-yu",
+  "built_at": "2026-12-27"
+}

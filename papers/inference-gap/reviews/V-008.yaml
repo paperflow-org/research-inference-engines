@@ -9,4 +9,6 @@ gist: '"Where the gap comes from" only restates throughputs and gives no cause. 
 concerns:
   - PS-6
   - inf:P-003
-disposition: pending
+disposition: addressed
+response: "Retitled the paragraph and state that the cause was not studied."
+responded_by: kun-yu

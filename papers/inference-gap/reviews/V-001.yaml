@@ -11,4 +11,6 @@ concerns:
   - PS-5
   - inf:P-001
   - inf:measurement
-disposition: pending
+disposition: partly
+response: "Rule frozen, so the verdict stands. Added an exploratory interval widened for all program pairs (P-005): image generation and speech become undecided under it, and the paper says so."
+responded_by: kun-yu

@@ -10,4 +10,6 @@ concerns:
   - PS-5
   - PS-6
   - inf:P-003
-disposition: pending
+disposition: addressed
+response: "Recorded the diagnosis runs as D-003 and report cap, run count and run times (P-008)."
+responded_by: kun-yu

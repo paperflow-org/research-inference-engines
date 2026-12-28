@@ -14,13 +14,23 @@ In image generation the gap was {{cell:P-001#image@gap_default}} (CI {{cell:P-00
 
 In image understanding the gap was {{cell:P-001#vlm@gap_default}} (CI {{cell:P-001#vlm@gap_default_low}} to {{cell:P-001#vlm@gap_default_high}}) at default settings and {{cell:P-001#vlm@gap_tuned}} (CI {{cell:P-001#vlm@gap_tuned_low}} to {{cell:P-001#vlm@gap_tuned_high}}) after tuning, over {{cell:P-001#vlm@rounds_tuned}} rounds.
 
+Almost all of the image understanding gap comes from MAX. The quality margin for that workload was widened from {{literal: 1}} point to {{literal: 5}} after the first accuracies had been seen. At the first margin MAX and two other configurations are left out, and the gaps are {{cell:P-005#vlm|first-margin@gap_default}} (CI {{cell:P-005#vlm|first-margin@gap_default_low}} to {{cell:P-005#vlm|first-margin@gap_default_high}}) at default settings and {{cell:P-005#vlm|first-margin@gap_tuned}} (CI {{cell:P-005#vlm|first-margin@gap_tuned_low}} to {{cell:P-005#vlm|first-margin@gap_tuned_high}}) after tuning.
+
 No workload holds and every one fails, which under the rule refutes H-001.
+
+### How far the result holds
+
+These checks were chosen after the results and a review of the paper were known. They do not change the verdict, and the third table lists every reading.
+
+Reply lengths hardly differed, so measuring job time instead of output tokens per second changes little: the tuned gap is {{cell:P-005#text|job-time@gap_tuned}} in text processing and {{cell:P-005#vlm|job-time@gap_tuned}} in image understanding.
+
+The rule takes the fastest and the slowest program from the same rounds that give the gap, which favours a large gap. Widening each interval for every pair of programs is deliberately strict. Text processing and image understanding stay above the threshold. Image generation becomes undecided, with a tuned lower bound of {{cell:P-005#image|extreme-pair@gap_tuned_low}}. Speech also becomes undecided, only because tuned speech has {{cell:P-001#asr@rounds_tuned}} shared rounds; without SGLang the widened interval is {{cell:P-005#asr|extreme-pair-without-failed@gap_tuned_low}} to {{cell:P-005#asr|extreme-pair-without-failed@gap_tuned_high}}. Image understanding without MAX also becomes undecided, with a tuned lower bound of {{cell:P-005#vlm|extreme-pair-without-failed@gap_tuned_low}}.
 
 ### Runs that failed
 
 SGLang failed {{cell:P-003#asr|sglang@failed_runs}} speech runs and MAX failed {{cell:P-003#vlm|max@failed_runs}} image understanding runs. The rule does not say how a failed run counts, so the ratios above use the rounds in which both the fastest and the slowest program succeeded.
 
-The SGLang runs timed out because the test script opened more connections at once than the node queues. A check after the rounds capped the requests in flight: the timeouts stopped, but SGLang was not faster, so the burst does not explain its low speed. The cause of the MAX failures is not known.
+The SGLang runs timed out because the test script opened more connections at once than the node queues. A check after the rounds capped the requests in flight at {{literal: 256}}. All {{cell:P-008#sglang|256@runs}} capped runs succeeded, in {{cell:P-008#sglang|256@run_s_low}} to {{cell:P-008#sglang|256@run_s_high}} seconds. Of {{cell:P-008#sglang|0@runs}} runs with every request at once, one failed and the other took {{cell:P-008#sglang|0@run_s_low}} seconds. The burst therefore does not explain SGLang's low speed. MAX did not fail in the diagnosis runs, so the cause of its failures is not known.
 
 Leaving SGLang out, the speech gap is {{cell:P-001#asr@rest_default}} at default settings and {{cell:P-001#asr@rest_tuned}} (CI {{cell:P-001#asr@rest_tuned_low}} to {{cell:P-001#asr@rest_tuned_high}}) after tuning. Leaving MAX out, the image understanding gap is {{cell:P-001#vlm@rest_default}} at default settings and {{cell:P-001#vlm@rest_tuned}} (CI {{cell:P-001#vlm@rest_tuned_low}} to {{cell:P-001#vlm@rest_tuned_high}}) after tuning. Both workloads fail either way.
 
@@ -32,4 +42,4 @@ SGLang came close to vLLM in image understanding, at {{cell:P-003#vlm|sglang@sha
 
 ### What this does not show
 
-The result covers one `L40S`, one model per workload and the software versions recorded in D-002, with short `GSM8K` questions and short LibriSpeech recordings. It says nothing about online serving, where requests arrive over time, or about llama.cpp. Each program was used through its own batch interface, some in process and some over HTTP, and the gaps include what that interface costs.
+The result covers one `L40S`, one model per workload and the software versions recorded in D-002, with short `GSM8K` questions and short LibriSpeech recordings. It says nothing about online serving, where requests arrive over time, or about llama.cpp. Each program was used through its own batch interface, some in process and some over HTTP, and the gaps include what that interface costs. The programs were not profiled, so the study does not say why they differ. Each had one random search per workload, so the result is about the configurations drawn.

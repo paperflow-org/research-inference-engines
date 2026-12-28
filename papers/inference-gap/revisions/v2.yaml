@@ -1,0 +1,120 @@
+schema_version: "1.0"
+version: v2
+from: v1
+items:
+  - id: A-1
+    comments:
+      - V-012
+    reason: The image understanding result depends on the margin widened after
+      accuracies were seen.
+    visibility: internal
+    status: done
+    owner: kun-yu
+    changes:
+      - inf:P-005
+      - PS-1
+      - PS-4
+      - inf:R-1
+  - id: A-2
+    comments:
+      - V-002
+    reason: Several-fold held for speech only.
+    visibility: internal
+    status: done
+    owner: kun-yu
+    changes:
+      - PS-6
+      - PS-8
+  - id: A-3
+    comments:
+      - V-001
+      - V-010
+    reason: Picking the extreme pair from the same rounds favours a large gap.
+    visibility: internal
+    status: done
+    owner: kun-yu
+    changes:
+      - inf:P-005
+      - PS-7
+      - inf:R-1
+  - id: A-4
+    comments:
+      - V-003
+    reason: Equal trials are not equal coverage of the search spaces.
+    visibility: internal
+    status: done
+    owner: kun-yu
+    changes:
+      - inf:P-007
+      - PS-4
+  - id: A-5
+    comments:
+      - V-004
+      - V-009
+    reason: Quality was said to be compared but not shown.
+    visibility: internal
+    status: done
+    owner: kun-yu
+    changes:
+      - inf:P-006
+      - PS-4
+  - id: A-6
+    comments:
+      - V-006
+    reason: The capped check was cited without its numbers.
+    visibility: internal
+    status: done
+    owner: kun-yu
+    changes:
+      - inf:D-003
+      - inf:P-008
+      - inf:R-1
+  - id: A-7
+    comments:
+      - V-008
+    reason: The discussion implied a cause that was not studied.
+    visibility: internal
+    status: done
+    owner: kun-yu
+    changes:
+      - PS-6
+      - PS-7
+  - id: A-8
+    comments:
+      - V-013
+    reason: One random search per program limits what the intervals cover.
+    visibility: internal
+    status: done
+    owner: kun-yu
+    changes:
+      - PS-7
+  - id: A-9
+    comments:
+      - V-016
+    reason: How the fastest and slowest program are fixed was ambiguous.
+    visibility: internal
+    status: done
+    owner: kun-yu
+    changes:
+      - PS-4
+  - id: A-10
+    comments:
+      - V-007
+      - V-011
+    reason: The MAX settings were chosen after seeing run times.
+    visibility: internal
+    status: done
+    owner: kun-yu
+    changes:
+      - PS-4
+  - id: A-11
+    comments:
+      - V-005
+      - V-014
+    reason: Output rate and job time could rank programs differently.
+    visibility: internal
+    status: done
+    owner: kun-yu
+    changes:
+      - inf:P-005
+      - inf:R-1

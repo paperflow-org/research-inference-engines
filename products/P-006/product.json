@@ -1,0 +1,105 @@
+{
+  "id": "P-006",
+  "schema_version": "1.0",
+  "kind": "table",
+  "title": "Output quality of each program in the timed rounds",
+  "question": "What output quality did each program reach, and would any have been left out at the first image-understanding margin?",
+  "answers": [
+    "Q-001",
+    "Q-002",
+    "Q-003",
+    "Q-004"
+  ],
+  "tests": [],
+  "purpose": "context",
+  "inputs": [
+    {
+      "ref": "D-002",
+      "sha256": "ae7fcb1a86fcc7ed7e7a42bfd6a9df994939c16a166c15de7f089105b7b4f67a"
+    }
+  ],
+  "rules": [
+    {
+      "name": "measurement",
+      "version": 5,
+      "sha256": "f0d78b26c513ee2a8d5152bb8cadaf4f1f18f61d9c7e0725cf8e4bbd5916c4f0"
+    }
+  ],
+  "code": {
+    "path": "tools/analysis/checks.py",
+    "commit": "a955f4c"
+  },
+  "params": {},
+  "outputs": [
+    {
+      "role": "data",
+      "path": "data.csv",
+      "sha256": "4692afe1a0cadc88c241ca2952f85eabfe9cb5ae8bf351c4b92e41c803d86ac8"
+    }
+  ],
+  "key": [
+    "workload",
+    "program"
+  ],
+  "columns": [
+    {
+      "name": "task",
+      "type": "string",
+      "role": "label",
+      "label": "Task"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "role": "label",
+      "label": "Program"
+    },
+    {
+      "name": "metric",
+      "type": "string",
+      "role": "label",
+      "label": "Metric"
+    },
+    {
+      "name": "quality_default",
+      "type": "float",
+      "role": "measure",
+      "label": "Default",
+      "format": "0.0000"
+    },
+    {
+      "name": "quality_tuned",
+      "type": "float",
+      "role": "measure",
+      "label": "Tuned",
+      "format": "0.0000"
+    },
+    {
+      "name": "left_out_first",
+      "type": "string",
+      "role": "label",
+      "label": "Left out at a 1-point margin"
+    },
+    {
+      "name": "workload",
+      "type": "string",
+      "role": "key",
+      "label": "Workload"
+    },
+    {
+      "name": "program",
+      "type": "string",
+      "role": "key",
+      "label": "Program id"
+    }
+  ],
+  "limits": [
+    {
+      "text": "Every configuration shown is within the margins of the rule (version 5). Image understanding is scored on 805 questions.",
+      "severity": "info"
+    }
+  ],
+  "status": "ok",
+  "built_by": "kun-yu",
+  "built_at": "2026-12-27"
+}

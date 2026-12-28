@@ -1,0 +1,20 @@
+task,name,metric,quality_default,quality_tuned,left_out_first,workload,program
+Text,LMDeploy,Accuracy,0.9292,0.9301,none,text,lmdeploy
+Text,MAX,Accuracy,0.9313,0.931,none,text,max
+Text,SGLang,Accuracy,0.9295,0.9295,none,text,sglang
+Text,TensorRT-LLM,Accuracy,0.9272,0.9303,none,text,trtllm
+Text,vLLM,Accuracy,0.9298,0.9306,none,text,vllm
+Speech,faster-whisper,Word error rate,0.0272,0.0272,none,asr,faster-whisper
+Speech,SGLang,Word error rate,0.0334,0.0334,none,asr,sglang
+Speech,TensorRT-LLM,Word error rate,0.0356,0.0356,none,asr,trtllm
+Speech,vLLM,Word error rate,0.0334,0.0334,none,asr,vllm
+Image generation,diffusers,CLIP score,0.2702,0.2699,none,image,diffusers
+Image generation,MAX,CLIP score,0.27,0.27,none,image,max
+Image generation,SGLang,CLIP score,0.2694,0.2694,none,image,sglang
+Image generation,TensorRT-LLM,CLIP score,0.2694,0.2695,none,image,trtllm
+Image generation,vLLM-Omni,CLIP score,0.2697,0.2696,none,image,vllm-omni
+Image understanding,LMDeploy,Accuracy,0.5702,0.5824,default,vlm,lmdeploy
+Image understanding,MAX,Accuracy,0.5702,0.5656,default and tuned,vlm,max
+Image understanding,SGLang,Accuracy,0.5804,0.5796,none,vlm,sglang
+Image understanding,TensorRT-LLM,Accuracy,0.5714,0.5632,tuned,vlm,trtllm
+Image understanding,vLLM,Accuracy,0.5796,0.5727,none,vlm,vllm

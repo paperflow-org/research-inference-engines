@@ -1,0 +1,5 @@
+name,in_flight,runs,failed,run_s_low,run_s_high,program,cap
+SGLang,all at once,2,1,370.4,370.4,sglang,0
+SGLang,at most 256,2,0,322.2,424.3,sglang,256
+MAX,all at once,1,0,826.1,826.1,max,0
+MAX,at most 256,2,0,776.3,835.9,max,256

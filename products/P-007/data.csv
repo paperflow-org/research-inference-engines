@@ -1,0 +1,20 @@
+task,name,possible,drawn,trials,failed,workload,program
+Text,LMDeploy,24,14,20,0,text,lmdeploy
+Text,MAX,24,14,20,0,text,max
+Text,SGLang,48,17,20,6,text,sglang
+Text,TensorRT-LLM,96,19,20,0,text,trtllm
+Text,vLLM,48,14,20,0,text,vllm
+Speech,faster-whisper,18,10,20,0,asr,faster-whisper
+Speech,SGLang,8,7,20,0,asr,sglang
+Speech,TensorRT-LLM,24,13,20,0,asr,trtllm
+Speech,vLLM,24,14,20,0,asr,vllm
+Image generation,diffusers,8,8,20,0,image,diffusers
+Image generation,MAX,6,6,20,0,image,max
+Image generation,SGLang,8,7,20,0,image,sglang
+Image generation,TensorRT-LLM,32,15,20,1,image,trtllm
+Image generation,vLLM-Omni,4,4,20,0,image,vllm-omni
+Image understanding,LMDeploy,24,13,20,0,vlm,lmdeploy
+Image understanding,MAX,24,13,20,17,vlm,max
+Image understanding,SGLang,48,16,20,4,vlm,sglang
+Image understanding,TensorRT-LLM,64,15,20,0,vlm,trtllm
+Image understanding,vLLM,48,17,20,0,vlm,vllm

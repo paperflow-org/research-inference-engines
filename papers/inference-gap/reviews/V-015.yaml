@@ -9,4 +9,6 @@ concerns:
   - PS-4
   - inf:batch-settings
   - inf:Q-003
-disposition: pending
+disposition: declined
+response: "Every timed image configuration made one image per call, so each prompt had its own seed. All batched tuning trials passed the quality line, so seed assignment excluded none."
+responded_by: kun-yu

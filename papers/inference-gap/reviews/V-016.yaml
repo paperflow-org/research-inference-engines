@@ -8,4 +8,6 @@ gist: PS-4 leaves the choice of fastest and slowest ambiguous. State that each p
 concerns:
   - PS-4
   - inf:measurement
-disposition: pending
+disposition: addressed
+response: "The method states that the pair is fixed by geometric mean throughput over the rounds."
+responded_by: kun-yu

@@ -9,4 +9,6 @@ concerns:
   - PS-4
   - inf:measurement
   - inf:Q-004
-disposition: pending
+disposition: addressed
+response: "Report the gaps at the 1-point margin beside the rule's (P-005) and lead with the narrower number; the verdict is unchanged."
+responded_by: kun-yu

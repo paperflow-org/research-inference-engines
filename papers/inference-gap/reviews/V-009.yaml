@@ -10,4 +10,6 @@ concerns:
   - PS-5
   - inf:measurement
   - inf:D-002
-disposition: pending
+disposition: addressed
+response: "Added quality by program and configuration and the margins (P-006); every timed configuration counted under the rule."
+responded_by: kun-yu

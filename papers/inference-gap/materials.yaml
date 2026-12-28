@@ -11,6 +11,11 @@ items:
   - {ref: inf:P-002, role: evidence, note: "Count of outcomes"}
   - {ref: inf:P-003, role: evidence, note: "Per-program speed, context"}
   - {ref: inf:P-004, role: method, note: "Software measured"}
+  - {ref: inf:P-005, role: evidence, note: "Exploratory readings of the gap"}
+  - {ref: inf:P-006, role: method, note: "Output quality"}
+  - {ref: inf:P-007, role: method, note: "Search space coverage"}
+  - {ref: inf:P-008, role: evidence, note: "Diagnosis of the failed runs"}
+  - {ref: inf:D-003, role: method, note: "Diagnosis runs"}
   - {ref: inf:D-001, role: method, note: "Tuning trials"}
   - {ref: inf:D-002, role: method, note: "Timed rounds"}
   - {ref: inf:measurement, role: method}

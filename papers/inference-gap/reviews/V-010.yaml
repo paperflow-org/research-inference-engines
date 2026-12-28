@@ -9,4 +9,6 @@ concerns:
   - PS-4
   - inf:measurement
   - inf:P-001
-disposition: pending
+disposition: partly
+response: "Same as V-001: the verdict stands under the frozen rule; the widened interval is reported as an exploratory check (P-005)."
+responded_by: kun-yu
