@@ -2,8 +2,8 @@
   "id": "P-009",
   "schema_version": "1.0",
   "kind": "table",
-  "title": "Job time of each program, by workload",
-  "question": "Which program finished each workload's fixed job first, how long did each take, and how many times the fastest is that?",
+  "title": "Job time of each program at default and tuned settings",
+  "question": "How long did each program take to finish each workload at default and tuned settings, and how many times the fastest under the same setting is that?",
   "answers": [
     "Q-001",
     "Q-002",
@@ -27,14 +27,20 @@
   ],
   "code": {
     "path": "tools/analysis/times.py",
-    "commit": "9ddb6d8"
+    "commit": "45531e5"
   },
   "params": {},
   "outputs": [
     {
       "role": "data",
       "path": "data.csv",
-      "sha256": "0c0180afe4b2d8807f4a433378a7e924bb15d40cf7770eb7675b079743efa344"
+      "sha256": "f1b8698d91ee16151718e67c851a7f24b43358ebbfb4bf7365803b2ba1251e2e"
+    },
+    {
+      "role": "chart",
+      "chart": "job-time",
+      "path": "job-time.svg",
+      "sha256": "9e20a358fd9a5f8341336ee2aa0bac56e0373b893a4e88d4b9b708401c685e45"
     }
   ],
   "key": [
@@ -55,67 +61,51 @@
       "label": "Program"
     },
     {
-      "name": "run_s_default",
+      "name": "default_s",
       "type": "float",
       "role": "measure",
-      "label": "Default",
-      "format": "0.0",
-      "unit": "s"
+      "label": "Default, s",
+      "format": "0.0"
     },
     {
-      "name": "run_s_tuned",
+      "name": "default_times",
       "type": "float",
       "role": "measure",
-      "label": "Tuned",
-      "format": "0.0",
-      "unit": "s"
-    },
-    {
-      "name": "best",
-      "type": "string",
-      "role": "label",
-      "label": "Faster setting"
-    },
-    {
-      "name": "best_s",
-      "type": "float",
-      "role": "measure",
-      "label": "Faster time",
-      "format": "0.0",
-      "unit": "s"
-    },
-    {
-      "name": "times_fastest",
-      "type": "float",
-      "role": "measure",
-      "label": "Times the fastest",
+      "label": "Default, × fastest",
       "format": "0.00"
     },
     {
-      "name": "rounds_won",
-      "type": "int",
+      "name": "tuned_s",
+      "type": "float",
       "role": "measure",
-      "label": "Rounds won"
+      "label": "Tuned, s",
+      "format": "0.0"
+    },
+    {
+      "name": "tuned_times",
+      "type": "float",
+      "role": "measure",
+      "label": "Tuned, × fastest",
+      "format": "0.00"
+    },
+    {
+      "name": "search_picked",
+      "type": "string",
+      "role": "label",
+      "label": "Search picked"
     },
     {
       "name": "load_s",
       "type": "float",
       "role": "measure",
-      "label": "Model loading",
-      "format": "0",
-      "unit": "s"
+      "label": "Loading, s",
+      "format": "0"
     },
     {
-      "name": "rounds_default",
-      "type": "int",
-      "role": "measure",
-      "label": "Default runs"
-    },
-    {
-      "name": "rounds_tuned",
-      "type": "int",
-      "role": "measure",
-      "label": "Tuned runs"
+      "name": "rounds_fastest",
+      "type": "string",
+      "role": "label",
+      "label": "Rounds fastest, default and tuned"
     },
     {
       "name": "workload",
@@ -136,15 +126,45 @@
       "severity": "warn"
     },
     {
-      "text": "Times leave out model loading and warm-up. Loading is listed apart and varied widely between runs on the shared cluster.",
+      "text": "A time is the geometric mean of a program's successful rounds, so a ratio can differ slightly from the gaps of P-001, which use the rounds both programs completed. SGLang speech rests on 4 default and 2 tuned runs, MAX image understanding on 3 and 3.",
       "severity": "info"
     },
     {
-      "text": "SGLang speech rests on 4 default and 2 tuned runs, MAX image understanding on 3 and 3, the rest on 5.",
+      "text": "Where the search picked the default, both columns time the same configuration and their difference is run-to-run spread.",
+      "severity": "warn"
+    },
+    {
+      "text": "Model loading and warm-up are left out. Loading is listed apart and varied widely between runs on the shared cluster.",
       "severity": "info"
     }
   ],
   "status": "ok",
   "built_by": "kun-yu",
-  "built_at": "2026-12-27"
+  "built_at": "2026-12-27",
+  "charts": [
+    {
+      "id": "job-time",
+      "type": "bar",
+      "intent": "comparison",
+      "title": "Seconds to finish each workload, default and tuned",
+      "alt": "vLLM finishes first in text, speech and image understanding after tuning; SGLang and TensorRT-LLM are level in image generation. Tuning changes the times far less than the choice of program in speech and image understanding.",
+      "x": {
+        "column": "task",
+        "label": "Task"
+      },
+      "y": [
+        {
+          "column": "tuned_s",
+          "label": "Tuned, seconds"
+        }
+      ],
+      "series": "name",
+      "axes": {
+        "y": {
+          "label": "Seconds",
+          "zero": true
+        }
+      }
+    }
+  ]
 }

@@ -4,45 +4,76 @@ sections:
     title: Abstract
     kind: abstract
     text: text.md#ps-1
-    answers: [inf:H-001]
-    uses: [inf:P-001, inf:P-004, inf:P-005]
+    answers: [ inf:H-001 ]
+    uses: [ inf:P-001, inf:P-004, inf:P-005, inf:P-009 ]
   - id: PS-2
     title: Introduction
     kind: introduction
     text: text.md#ps-2
-    answers: [inf:H-001]
-    uses: [inf:S-001, inf:S-002, inf:S-005, inf:S-007]
+    answers: [ inf:H-001 ]
+    uses: [ inf:S-001, inf:S-002, inf:S-005, inf:S-007 ]
   - id: PS-3
     title: Related work and contribution
     kind: related_work
     text: text.md#ps-3
-    answers: [inf:H-001]
-    uses: [inf:I-001, inf:S-001, inf:S-002, inf:S-003, inf:S-005, inf:S-006, inf:S-007, inf:S-011, inf:S-012, inf:S-013, inf:S-014]
+    answers: [ inf:H-001 ]
+    uses:
+      [
+        inf:I-001,
+        inf:S-001,
+        inf:S-002,
+        inf:S-003,
+        inf:S-005,
+        inf:S-006,
+        inf:S-007,
+        inf:S-011,
+        inf:S-012,
+        inf:S-013,
+        inf:S-014
+      ]
   - id: PS-4
     title: Method
     kind: methods
     text: text.md#ps-4
-    uses: [inf:P-001, inf:P-004, inf:P-006, inf:P-007, inf:measurement, inf:batch-settings, inf:tuning-space]
-    blocks: [{product: inf:P-004, as: table}, {product: inf:P-006, as: table}, {product: inf:P-007, as: table}]
+    uses:
+      [
+        inf:P-001,
+        inf:P-004,
+        inf:P-006,
+        inf:P-007,
+        inf:measurement,
+        inf:batch-settings,
+        inf:tuning-space
+      ]
+    blocks:
+      [
+        { product: inf:P-004, as: table },
+        { product: inf:P-006, as: table },
+        { product: inf:P-007, as: table }
+      ]
   - id: PS-5
     title: Results
     kind: results
     from: inf:R-1
+  - id: PS-9
+    title: Which program is fastest
+    kind: results
+    from: inf:R-2
   - id: PS-6
     title: Discussion
     kind: discussion
     text: text.md#ps-6
-    answers: [inf:H-001]
-    uses: [inf:P-001, inf:P-003, inf:P-005, inf:P-008, inf:S-001, inf:S-004]
+    answers: [ inf:H-001 ]
+    uses: [ inf:P-001, inf:P-003, inf:P-005, inf:P-008, inf:S-001, inf:S-004 ]
   - id: PS-7
     title: Limitations
     kind: limitations
     text: text.md#ps-7
-    answers: [inf:H-001]
-    uses: [inf:P-001, inf:P-003, inf:P-005]
+    answers: [ inf:H-001 ]
+    uses: [ inf:P-001, inf:P-003, inf:P-005 ]
   - id: PS-8
     title: Conclusion
     kind: conclusion
     text: text.md#ps-8
-    answers: [inf:H-001]
-    uses: [inf:P-001, inf:P-005]
+    answers: [ inf:H-001 ]
+    uses: [ inf:P-001, inf:P-005, inf:P-009 ]

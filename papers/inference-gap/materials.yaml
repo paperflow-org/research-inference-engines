@@ -16,6 +16,8 @@ items:
   - {ref: inf:P-007, role: method, note: "Search space coverage"}
   - {ref: inf:P-008, role: evidence, note: "Diagnosis of the failed runs"}
   - {ref: inf:D-003, role: method, note: "Diagnosis runs"}
+  - {ref: inf:R-2, role: evidence, note: "Job times at default and tuned settings"}
+  - {ref: inf:P-009, role: evidence, note: "Job times, exploratory"}
   - {ref: inf:D-001, role: method, note: "Tuning trials"}
   - {ref: inf:D-002, role: method, note: "Timed rounds"}
   - {ref: inf:measurement, role: method}
