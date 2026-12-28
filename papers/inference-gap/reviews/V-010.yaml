@@ -1,0 +1,12 @@
+id: V-010
+schema_version: "1.0"
+on: v1
+label: codex-methods
+reviewer: ai
+agent: codex
+gist: The same rounds select the fastest and slowest programs and estimate their gap. This can inflate the gap. Check whether the 22% image lower bound survives an interval accounting for selection.
+concerns:
+  - PS-4
+  - inf:measurement
+  - inf:P-001
+disposition: pending

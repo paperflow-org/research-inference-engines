@@ -1,0 +1,12 @@
+id: V-013
+schema_version: "1.0"
+on: v1
+label: codex-methods
+reviewer: ai
+agent: codex
+gist: Five rounds repeat one random search’s winners. The intervals capture timing variation only. Repeat the search with independent seeds or limit the conclusion to the configurations drawn.
+concerns:
+  - PS-4
+  - PS-8
+  - inf:D-001
+disposition: pending

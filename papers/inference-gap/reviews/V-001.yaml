@@ -1,0 +1,14 @@
+id: V-001
+schema_version: "1.0"
+on: v1
+label: claude-referee
+reviewer: ai
+agent: claude
+model: claude-opus-5-6
+gist: Fastest and slowest are picked from the same rounds that give the gap, and the t interval ignores this selection, biasing gaps upward. Image's 22% low bound may not survive; use a selection-aware test.
+concerns:
+  - PS-4
+  - PS-5
+  - inf:P-001
+  - inf:measurement
+disposition: pending

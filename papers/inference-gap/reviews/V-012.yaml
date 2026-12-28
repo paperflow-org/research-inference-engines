@@ -1,0 +1,12 @@
+id: V-012
+schema_version: "1.0"
+on: v1
+label: codex-methods
+reviewer: ai
+agent: codex
+gist: Show how the original 1-point image understanding quality margin changes eligibility, selected settings and the verdict. The 5-point margin was chosen after seeing scores on just 137 questions.
+concerns:
+  - PS-4
+  - inf:measurement
+  - inf:Q-004
+disposition: pending

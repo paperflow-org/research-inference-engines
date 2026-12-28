@@ -1,0 +1,12 @@
+id: V-011
+schema_version: "1.0"
+on: v1
+label: codex-methods
+reviewer: ai
+agent: codex
+gist: MAX’s image understanding default was the fastest working setting tried. Report how many attempts fell outside the 20 trials and recheck the gap with those attempts charged to the budget.
+concerns:
+  - PS-4
+  - inf:batch-settings
+  - inf:H-001
+disposition: pending

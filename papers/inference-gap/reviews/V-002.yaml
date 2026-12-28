@@ -1,0 +1,13 @@
+id: V-002
+schema_version: "1.0"
+on: v1
+label: claude-referee
+reviewer: ai
+agent: claude
+model: claude-opus-5-6
+gist: '"Several-fold" for image understanding rests on MAX, which failed 4 runs; without it the tuned gap is 34%. Limit the claim to speech, or state this in the conclusion and discussion.'
+concerns:
+  - PS-8
+  - PS-6
+  - inf:P-001
+disposition: pending

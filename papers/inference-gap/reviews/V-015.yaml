@@ -1,0 +1,12 @@
+id: V-015
+schema_version: "1.0"
+on: v1
+label: codex-methods
+reviewer: ai
+agent: codex
+gist: Shared image calls use the first prompt’s seed, so tuning batch size can change a prompt’s random input and CLIP score. Use fixed per-prompt noise or check sensitivity to seed assignment.
+concerns:
+  - PS-4
+  - inf:batch-settings
+  - inf:Q-003
+disposition: pending

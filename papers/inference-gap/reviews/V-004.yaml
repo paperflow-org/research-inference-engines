@@ -1,0 +1,15 @@
+id: V-004
+schema_version: "1.0"
+on: v1
+label: claude-referee
+reviewer: ai
+agent: claude
+model: claude-opus-5-6
+gist: The paper says quality is compared before speed but reports no quality scores, margins or exclusions. Add accuracy, WER and CLIP per program and configuration, and say whether any was left out.
+concerns:
+  - PS-3
+  - PS-4
+  - PS-5
+  - inf:measurement
+  - inf:D-002
+disposition: pending

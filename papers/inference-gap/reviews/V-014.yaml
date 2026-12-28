@@ -1,0 +1,12 @@
+id: V-014
+schema_version: "1.0"
+on: v1
+label: codex-methods
+reviewer: ai
+agent: codex
+gist: Output tokens per second can rank programs differently from time to finish the same questions if reply lengths differ. Report total tokens and batch wall time for text and image understanding.
+concerns:
+  - PS-2
+  - PS-5
+  - inf:D-002
+disposition: pending

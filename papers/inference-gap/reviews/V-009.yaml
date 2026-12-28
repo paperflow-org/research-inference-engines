@@ -1,0 +1,13 @@
+id: V-009
+schema_version: "1.0"
+on: v1
+label: codex-methods
+reviewer: ai
+agent: codex
+gist: The paper gives no quality scores or eligibility decisions for timed runs. Report both by program and configuration so readers can verify that the fastest and slowest met the quality rule.
+concerns:
+  - PS-4
+  - PS-5
+  - inf:measurement
+  - inf:D-002
+disposition: pending

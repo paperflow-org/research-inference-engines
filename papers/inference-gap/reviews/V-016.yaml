@@ -1,0 +1,11 @@
+id: V-016
+schema_version: "1.0"
+on: v1
+label: codex-methods
+reviewer: ai
+agent: codex
+gist: PS-4 leaves the choice of fastest and slowest ambiguous. State that each pair is fixed across rounds by geometric mean throughput, since taking each round’s extremes gives a different gap.
+concerns:
+  - PS-4
+  - inf:measurement
+disposition: pending

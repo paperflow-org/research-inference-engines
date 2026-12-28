@@ -1,0 +1,14 @@
+id: V-005
+schema_version: "1.0"
+on: v1
+label: claude-referee
+reviewer: ai
+agent: claude
+model: claude-opus-5-6
+gist: Output tokens per second rewards longer replies, yet the introduction says users care how long the pile takes. Report total tokens and job time per program for text and image understanding.
+concerns:
+  - PS-2
+  - PS-4
+  - inf:P-003
+  - inf:measurement
+disposition: pending
