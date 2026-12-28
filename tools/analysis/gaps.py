@@ -128,3 +128,16 @@ for workload in TASKS:
         row["failed_runs"] = sum(r["engine"] == engine and not r["ok"] for r in mine)
         per.append(row)
 write("P-003", [{k: row[k] for k in ["task", "name", "share_default", "share_tuned", "throughput_default", "throughput_tuned", "unit", "rounds_default", "rounds_tuned", "failed_runs", "workload", "program"]} for row in per])
+
+# P-004: what ran, so a reader of the report or a paper does not have to open the data
+listed = {r["trial_id"]: r for r in csv.DictReader(open(root / "data/D-002/derived/rounds.csv"))}
+ran = []
+for workload in TASKS:
+    for engine in sorted({r["engine"] for r in rows if r["workload"] == workload}):
+        mine = [r for r in rows if r["workload"] == workload and r["engine"] == engine]
+        first = listed[mine[0]["trial_id"]]
+        model, _, _ = first["model"].partition("@")
+        ran.append({"task": TASKS[workload], "name": PROGRAMS[engine], "version": first["version"], "model": model,
+                    "precision": first["precision"], "inputs": next(r["n"] for r in mine if r["ok"]),
+                    "workload": workload, "program": engine})
+write("P-004", ran)
